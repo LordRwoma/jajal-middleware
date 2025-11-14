@@ -6,6 +6,7 @@ use App\Http\Controllers\AdminController;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\InvoiceController;
 use App\Http\Controllers\KeranjangController;
+use App\Http\Controllers\ProductController;
 
 /*
 |--------------------------------------------------------------------------
@@ -40,6 +41,10 @@ Route::get('/invoice/{id}/download', [InvoiceController::class, 'download'])->na
 
 // 🛒 Keranjang (aksi menambahkan produk)
 Route::post('/keranjang/add', [KeranjangController::class, 'add'])->name('keranjang.add');
+
+
+// Kelola Produk
+Route::resource('/produk', ProductController::class);
 
 // 🔐 Admin
 Route::controller(AdminController::class)->group(function () {
