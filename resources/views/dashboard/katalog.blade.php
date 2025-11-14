@@ -10,6 +10,21 @@
 
 <div class="katalog-wrapper">
 
+
+   {{-- =================== BAGIAN JASA =================== --}}
+<section class="produk-section jasa-section">
+    <div class="section-header">
+        <h3 class="section-title">Katalog Jasa</h3>
+    </div>
+
+    <div class="jasa-grid center-grid">
+        @forelse($jasa as $item)
+            <div class="jasa-card">
+
+                {{-- GAMBAR JASA DINAMIS --}}
+                <div class="jasa-img"
+                    style="background-image: url('{{ asset('images/' . $item->gambar) }}');">
+=======
     {{-- =======================
         KATALOG JASA
     ======================== --}}
@@ -37,14 +52,36 @@
                         </svg>
                         Beli
                     </button>
-                </div>
-            @endfor
-        </div>
-    </section>
 
+                </div>
+
+
+                <div class="jasa-info">
+                    <h4>{{ $item->nama }}</h4>
+
+                    @if($item->harga > 0)
+                        <p class="jasa-price">Rp {{ number_format($item->harga, 0, ',', '.') }}</p>
+                    @endif
+
+                    <p class="jasa-desc">{{ $item->deskripsi }}</p>
+                </div>
+
+                {{-- ROUTE DETAIL JASA YANG BENAR --}}
+                <a href="{{ route('dashboard.katalog.jasa.detail', $item->id) }}" class="btn-cart">Beli</a>
+            </div>
+        @empty
+            <p>Tidak ada jasa tersedia saat ini.</p>
+        @endforelse
+    </div>
+</section>
+
+
+    {{-- =================== BAGIAN PRODUK =================== --}}
+=======
     {{-- =======================
         KATALOG PRODUK
     ======================== --}}
+
     <section class="produk-section produk-section-spaced">
         <div class="section-header">
             <h3 class="section-title">Katalog Produk</h3>
@@ -56,15 +93,28 @@
         </div>
 
         <div class="produk-grid center-grid">
-            @for ($i = 1; $i <= 5; $i++)
+            @forelse($produk as $item)
                 <div class="produk-card">
-                    <div class="produk-img"></div>
-                    <div class="produk-info">
-                        <h4>Banner Cetak {{ $i }}</h4>
-                        <p class="produk-price">Rp 11.000</p>
-                        <p class="produk-desc">Banner berkualitas tinggi dan tahan lama</p>
+
+                    {{-- GAMBAR PRODUK DINAMIS --}}
+                    <div class="produk-img"
+                        style="background-image: url('{{ asset('images/' . $item->gambar) }}');">
                     </div>
 
+                    <div class="produk-info">
+                        <h4>{{ $item->nama }}</h4>
+
+                        {{-- Hanya tampilkan harga jika tidak 0 --}}
+                        @if($item->harga > 0)
+                            <p class="produk-price">Rp {{ number_format($item->harga, 0, ',', '.') }}</p>
+                        @endif
+
+                        <p class="produk-desc">{{ $item->deskripsi }}</p>
+                    </div>
+
+
+                    <a href="{{ route('dashboard.katalog.beli', ['id' => $item->id]) }}" class="btn-cart">Beli</a>
+=======
                     {{-- Tombol Beli ke Checkout --}}
                     <button class="btn-cart" onclick="addToCart('Banner Cetak {{ $i }}', 11000)">
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -74,8 +124,11 @@
                         </svg>
                         Beli
                     </button>
+
                 </div>
-            @endfor
+            @empty
+                <p>Tidak ada produk tersedia saat ini.</p>
+            @endforelse
         </div>
     </section>
 
@@ -84,6 +137,9 @@
 
 {{-- Link CSS --}}
 <link rel="stylesheet" href="{{ asset('css/katalog.css') }}">
+
+<script src="{{ asset('js/katalog.js') }}" defer></script>
+=======
 
 {{-- Script untuk fungsi tombol Beli --}}
 <script>
@@ -111,3 +167,4 @@ function addToCart(nama, harga) {
     .catch(err => console.error(err));
 }
 </script>
+
