@@ -9,6 +9,13 @@
         <h2>Checkout</h2>
     </div>
 
+    {{-- Notifikasi sukses dari tombol Beli --}}
+    @if(session('success'))
+        <div style="background: #10b981; color: white; padding: 10px; border-radius: 8px; margin-bottom: 1rem;">
+            {{ session('success') }}
+        </div>
+    @endif
+
     <div class="checkout-content scrollable-section">
         <!-- Data Pelanggan -->
         <div class="section-customer">

@@ -53,7 +53,6 @@
         <div class="col-md-3">
           <div class="card card-summary">
             <h6>Pendapatan Total</h6>
-            <h4>Rp 0</h4>
           </div>
         </div>
       </div>

@@ -1,6 +1,15 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\KatalogController;
+use App\Http\Controllers\DetailJasaController;
+use App\Http\Controllers\KeranjangController;
+
+/*
+|--------------------------------------------------------------------------
+| HALAMAN UTAMA
+|--------------------------------------------------------------------------
+*/
 
 Route::get('/', function () {
     return view('home');
@@ -10,13 +19,70 @@ Route::get('/dashboard', function () {
     return view('dashboard.index');
 })->name('dashboard');
 
-Route::get('/dashboard/katalog', function () {
-    return view('dashboard.katalog');
-})->name('dashboard.katalog');
 
-Route::get('/dashboard/katalog/produk', function () {
-    return view('dashboard.produk');
-})->name('dashboard.katalog.produk');
+/*
+|--------------------------------------------------------------------------
+| KATALOG
+|--------------------------------------------------------------------------
+*/
+
+Route::prefix('/dashboard/katalog')->group(function () {
+
+    // Halaman utama katalog
+    Route::get('/', [KatalogController::class, 'index'])
+        ->name('dashboard.katalog');
+
+    // Halaman semua produk
+    Route::get('/produk', [KatalogController::class, 'produk'])
+        ->name('dashboard.katalog.produk');
+
+    // DETAIL JASA (PENTING!)
+    Route::get('/jasa/{id}', [KatalogController::class, 'detailJasa'])
+        ->name('dashboard.katalog.jasa.detail');
+
+    // DETAIL PRODUK
+    Route::get('/produk/{id}', [KatalogController::class, 'produkDetail'])
+        ->name('dashboard.katalog.produk.detail');
+
+    // Tombol beli (opsional)
+    Route::get('/beli/{id?}', [KatalogController::class, 'beli'])
+        ->name('dashboard.katalog.beli');
+});
+
+Route::get('/dashboard/katalog/jasa/{id}', [DetailJasaController::class, 'show'])
+    ->name('dashboard.katalog.jasa.detail');
+
+/*
+|--------------------------------------------------------------------------
+| KERANJANG
+|--------------------------------------------------------------------------
+*/
+
+Route::get('/dashboard/keranjang', function () {
+    return view('dashboard.keranjang');
+})->name('dashboard.keranjang');
+
+// Tambah item ke keranjang
+Route::post('/dashboard/keranjang/tambah', [KeranjangController::class, 'tambah'])
+    ->name('dashboard.keranjang.tambah');
+
+
+/*
+|--------------------------------------------------------------------------
+| CHECKOUT
+|--------------------------------------------------------------------------
+*/
+
+Route::get('/dashboard/checkout', function () {
+    return view('dashboard.checkout');
+})->name('dashboard.checkout');
+
+
+/*
+|--------------------------------------------------------------------------
+| FITUR LAIN
+|--------------------------------------------------------------------------
+*/
 
 Route::get('/dashboard/si-bot', function () {
     return view('dashboard.si-bot');
@@ -26,13 +92,12 @@ Route::get('/dashboard/lacak-pesanan', function () {
     return view('dashboard.lacak-pesanan');
 })->name('dashboard.lacak-pesanan');
 
-Route::get('/dashboard/keranjang', function () {
-    return view('dashboard.keranjang');
-})->name('dashboard.keranjang');
 
-Route::get('/dashboard/checkout', function () {
-    return view('dashboard.checkout');
-})->name('dashboard.checkout');
+/*
+|--------------------------------------------------------------------------
+| ADMIN
+|--------------------------------------------------------------------------
+*/
 
 Route::get('/admin/login', function () {
     return view('admin.adminlogin');
@@ -57,4 +122,3 @@ Route::get('/admin/dashboard/kelola-pesanan', function () {
 Route::get('/admin/dashboard/kelola-keuangan', function () {
     return view('admin.kelolakeuangan');
 })->name('admin.kelolakeuangan');
-
