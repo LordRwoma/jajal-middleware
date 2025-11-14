@@ -1,0 +1,273 @@
+/* ============================================================
+   DETAIL JASA PAGE – SIROMA (UPDATED FIXED IMAGE SIZE)
+   ============================================================ */
+
+/* ===== RESET ===== */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Inter', sans-serif;
+}
+
+/* ===== WRAPPER PAGE ===== */
+.detail-wrapper {
+    display: flex;
+    gap: 2.5rem;
+    background: #ffffff;
+    padding: 2rem;
+    margin: 1rem auto;
+    border-radius: 16px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+    width: 90%;
+    position: relative;
+    z-index: 1;
+}
+
+/* ===== KEMBALI BUTTON ===== */
+.btn-back-custom {
+    display: inline-block;
+    margin-left: 3%;
+    margin-bottom: 1rem;
+    padding: 0.5rem 1.1rem;
+    background: #e8f2ff;
+    color: #1d4ed8;
+    text-decoration: none;
+    font-weight: 600;
+    border-radius: 10px;
+    transition: 0.2s ease;
+    border: 1px solid #c7ddff;
+}
+
+.btn-back-custom:hover {
+    background: #1d4ed8;
+    color: white;
+}
+
+/* ===== LEFT IMAGE ===== */
+.detail-left {
+    flex: 1;
+}
+
+/* === FIX DISINI: PERKECIL KOTAK GAMBAR === */
+.detail-image {
+    width: 230px;             /* ukuran fix seperti katalog */
+    height: 230px;
+    border-radius: 14px;
+    background-color: #f1f5f9;
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+/* ===== RIGHT SIDE ===== */
+.detail-right {
+    flex: 2;
+}
+
+h2 {
+    font-size: 1.7rem;
+    font-weight: 700;
+    color: #1e293b;
+    margin-bottom: 0.4rem;
+}
+
+.subtitle {
+    color: #64748b;
+    font-size: 0.95rem;
+    margin-bottom: 1.5rem;
+}
+
+/* ===== INPUT LABEL ===== */
+.label {
+    display: block;
+    margin-bottom: 0.35rem;
+    font-weight: 600;
+    color: #334155;
+}
+
+/* ===== SELECT INPUT ===== */
+.input-select {
+    width: 100%;
+    padding: 0.7rem 1rem;
+    border-radius: 10px;
+    border: 1px solid #cbd5e1;
+    margin-bottom: 1.4rem;
+    background: white;
+    transition: 0.1s ease;
+    position: relative;
+    z-index: 20;
+}
+
+.input-select:focus {
+    border-color: #3b82f6;
+    outline: none;
+    box-shadow: 0 0 0 2px rgba(59,130,246,0.25);
+}
+
+/* ============================================================
+   FILE UPLOAD
+   ============================================================ */
+
+.file-wrapper {
+    margin-bottom: 1.5rem;
+}
+
+.custom-file {
+    display: inline-block;
+    padding: 0.6rem 1.1rem;
+    background: #3b82f6;
+    color: white;
+    border-radius: 10px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: 0.25s ease;
+}
+
+.custom-file:hover {
+    background: #255cc5;
+}
+
+#file {
+    display: none;
+}
+
+.file-info {
+    color: #64748b;
+    margin-top: 0.4rem;
+    font-size: 0.85rem;
+}
+
+/* ===== NUMBER FIX ===== */
+input[type=number]::-webkit-inner-spin-button,
+input[type=number]::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+input[type=number] {
+    -moz-appearance: textfield;
+}
+
+/* ===== JUMLAH BOX ===== */
+.jumlah-box {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin-bottom: 0.3rem;
+}
+
+.jumlah-info {
+    color: #64748b;
+    margin-bottom: 1.4rem;
+    font-size: 0.85rem;
+}
+
+.jumlah-box input {
+    width: 70px;
+    text-align: center;
+    padding: 0.5rem;
+    border-radius: 8px;
+    border: 1px solid #cbd5e1;
+}
+
+.btn-jml {
+    width: 35px;
+    height: 35px;
+    background: #e2e8f0;
+    border: none;
+    border-radius: 8px;
+    font-size: 20px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.btn-jml:hover {
+    background: #cbd5e1;
+}
+
+/* ===== TOTAL HARGA ===== */
+.total-harga {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: #1e293b;
+    margin-bottom: 1.5rem;
+}
+
+/* ===== BUTTON GROUP ===== */
+.button-group {
+    display: flex;
+    gap: 1rem;
+}
+
+/* ============================================================
+   BUTTON: KERANJANG
+   ============================================================ */
+
+.btn-keranjang {
+    width: 100%;
+    padding: 0.9rem;
+    border-radius: 10px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.25s ease;
+
+    background: #ffffff;
+    color: #0ea5e9;
+    border: 2px solid #0ea5e9;
+}
+
+.btn-keranjang:hover {
+    background: #ffffff;
+    box-shadow: 0 0 14px rgba(37, 92, 197, 0.45);
+    transform: translateY(-2px);
+}
+
+/* ============================================================
+   BUTTON: PESAN
+   ============================================================ */
+
+.btn-pesan {
+    width: 100%;
+    padding: 0.9rem;
+    border-radius: 10px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.25s ease;
+
+    background: #0ea5e9;
+    color: white;
+    border: none;
+}
+
+.btn-pesan:hover {
+    background: #0284c7;
+    transform: translateY(-2px);
+}
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 950px) {
+    .detail-wrapper {
+        flex-direction: column;
+        width: 95%;
+    }
+
+    .detail-image {
+        margin: 0 auto;
+    }
+}
+
+@media (max-width: 600px) {
+    h2 {
+        font-size: 1.4rem;
+    }
+
+    .btn-submit {
+        font-size: 0.9rem;
+    }
+}

@@ -3,12 +3,40 @@
 @section('title', 'Checkout - SiRoma')
 
 @section('content')
+
+<div class="checkout-container">
+    <div class="checkout-header">
+        <a href="{{ route('dashboard.katalog') }}" class="btn-back">← Kembali</a>
+        <h2>Checkout</h2>
+    </div>
+
+    {{-- Notifikasi sukses dari tombol Beli --}}
+    @if(session('success'))
+        <div style="background: #10b981; color: white; padding: 10px; border-radius: 8px; margin-bottom: 1rem;">
+            {{ session('success') }}
+        </div>
+    @endif
+
+    <div class="checkout-content scrollable-section">
+        <!-- Data Pelanggan -->
+        <div class="section-customer">
+            <h3>Data Pelanggan</h3>
+            <div class="form-group">
+                <label>Nama Lengkap <span class="required">*</span></label>
+                <input type="text" placeholder="Masukkan nama lengkap" class="input-field">
+            </div>
+            <div class="form-group">
+                <label>Nomor HP (WhatsApp) <span class="required">*</span></label>
+                <input type="text" placeholder="Masukkan nomor WhatsApp" class="input-field">
+            </div>
+=======
     <form class="checkout-container" method="POST" action="{{ route('orders.store') }}" enctype="multipart/form-data">
         @csrf
 
         <div class="checkout-header">
             <a href="{{ route('dashboard.katalog') }}" class="btn-back">← Kembali</a>
             <h2>Checkout</h2>
+
         </div>
 
         <div class="checkout-content scrollable-section">

@@ -2,10 +2,15 @@
 
 namespace App\Models;
 
+
+=======
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+
 use Illuminate\Database\Eloquent\Model;
 
 class Produk extends Model
 {
+
     protected $table = 'produk';
     protected $primaryKey = 'id_produk';
 
@@ -23,4 +28,16 @@ class Produk extends Model
     {
         return $this->hasMany(VarianProduk::class, 'produk_id', 'id_produk');
     }
+=======
+    use HasFactory;
+
+    protected $table = 'produk';
+
+    protected $fillable = [
+        'nama',
+        'deskripsi',
+        'harga',
+        'gambar'
+    ];
+
 }
