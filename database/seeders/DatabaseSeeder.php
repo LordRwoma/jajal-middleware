@@ -15,5 +15,9 @@ class DatabaseSeeder extends Seeder
             JasaWarnaSeeder::class,
             ProdukSeeder::class,
         ]);
+
+        $this->call([
+        OrderSeeder::class,
+        ]);
     }
 }

@@ -37,7 +37,7 @@
               <input type="password" class="form-control rounded-4" placeholder="Masukkan password">
             </div>
             <div class="text-center">
-              <a href="{{ route('admin.admindashboard') }}" class="btn btn-login w-100">Login</a>
+              <a href="{{ route('admin.dashboard') }}" class="btn btn-login w-100">Login</a>
             </div>
           </form>
         </div>

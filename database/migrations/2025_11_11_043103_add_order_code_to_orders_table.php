@@ -8,8 +8,10 @@ return new class extends Migration {
     public function up(): void
     {
         Schema::table('orders', function (Blueprint $table) {
-            $table->string('order_code')->unique()->after('id');
-        });
+            if (!Schema::hasColumn('orders', 'order_code')) {
+                $table->string('order_code')->unique()->after('id');
+    }
+});
     }
 
     public function down(): void
