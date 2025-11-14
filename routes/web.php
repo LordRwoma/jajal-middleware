@@ -7,6 +7,8 @@ use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\InvoiceController;
 use App\Http\Controllers\KeranjangController;
 use App\Http\Controllers\ProductController;
+use App\Http\Controllers\OrderController;
+
 
 /*
 |--------------------------------------------------------------------------
@@ -46,12 +48,35 @@ Route::post('/keranjang/add', [KeranjangController::class, 'add'])->name('keranj
 // Kelola Produk
 Route::resource('/produk', ProductController::class);
 
+// Kelola Pesanan
+// Kelola Pesanan (Admin)
+Route::prefix('admin/dashboard')->group(function () {
+
+    // Halaman utama kelola pesanan
+    Route::get('/kelola-pesanan', [OrderController::class, 'index'])
+        ->name('admin.kelolapesanan');
+
+    // Detail pesanan
+    Route::get('/kelola-pesanan/{id}', [OrderController::class, 'show'])
+        ->name('order.show');
+
+    // Update status pesanan
+    Route::post('/kelola-pesanan/{id}/status', [OrderController::class, 'updateStatus'])
+        ->name('order.updateStatus');
+
+    // Hapus pesanan
+    Route::delete('/kelola-pesanan/{id}', [OrderController::class, 'destroy'])
+        ->name('order.destroy');
+});
+
+
+
+
 // 🔐 Admin
 Route::controller(AdminController::class)->group(function () {
     Route::get('/admin/login', 'login')->name('admin.login');
     Route::get('/admin/dashboard', 'index')->name('admin.dashboard');
     Route::get('/admin/dashboard/kelola-jasa', 'kelolaJasa')->name('admin.kelolajasa');
     Route::get('/admin/dashboard/kelola-produk', 'kelolaProduk')->name('admin.kelolaproduk');
-    Route::get('/admin/dashboard/kelola-pesanan', 'kelolaPesanan')->name('admin.kelolapesanan');
     Route::get('/admin/dashboard/kelola-keuangan', 'kelolaKeuangan')->name('admin.kelolakeuangan');
 });
