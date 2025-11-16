@@ -9,25 +9,26 @@ class ProdukSeeder extends Seeder
 {
     public function run(): void
     {
-        DB::statement('SET FOREIGN_KEY_CHECKS=0;');
-        DB::table('produk')->delete();
-        DB::statement('SET FOREIGN_KEY_CHECKS=1;');
-
         DB::table('produk')->insert([
             [
-                'nama' => 'Pena Gel',
-                'deskripsi' => 'Pena gel warna hitam, cocok untuk menulis.',
-                'harga' => 6000
+                'id_produk'   => 1,
+                'nama_produk' => 'Pena Gel',
+                'deskripsi'   => 'Pena gel halus untuk menulis.',
+                'kategori'    => 'Alat Tulis',
+                'gambar'      => null,
+                'tersedia'    => 1,
+                'created_at'  => now(),
+                'updated_at'  => now(),
             ],
             [
-                'nama' => 'Map Plastik',
-                'deskripsi' => 'Map plastik ukuran A4.',
-                'harga' => 2000
-            ],
-            [
-                'nama' => 'Kertas HVS A4 (1 pak)',
-                'deskripsi' => 'Kertas HVS 70gr isi 500 lembar.',
-                'harga' => 28000
+                'id_produk'   => 2,
+                'nama_produk' => 'Penghapus Karet',
+                'deskripsi'   => 'Penghapus lembut tidak merusak kertas.',
+                'kategori'    => 'Alat Tulis',
+                'gambar'      => null,
+                'tersedia'    => 1,
+                'created_at'  => now(),
+                'updated_at'  => now(),
             ],
         ]);
     }

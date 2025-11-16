@@ -14,6 +14,8 @@ class DatabaseSeeder extends Seeder
             JasaBahanSeeder::class,
             JasaWarnaSeeder::class,
             ProdukSeeder::class,
+            VarianProdukSeeder::class,
+            
         ]);
 
         $this->call([
