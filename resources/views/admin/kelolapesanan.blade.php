@@ -233,13 +233,16 @@
                     <div class="item-row">
                         <div>
                             <span class="badge bg-secondary mb-1">Produk</span>
-                            <p class="item-name mb-0">{{ $item->nama }}</p>
-
+                            {{-- Nama Produk --}}
+                            <p class="item-name mb-0">{{ $item->produk->nama_produk }}</p>
+                            {{-- Varian --}}
                             @if ($item->varian)
                                 <small class="text-muted">Varian: {{ $item->varian->nama_varian }}</small><br>
                             @endif
-
-                            <small>{{ $item->qty }}x @ Rp {{ number_format($item->harga) }}</small>
+                            {{-- Qty dan harga --}}
+                            <small class="text-muted">
+                                {{ $item->qty }}x @ Rp {{ number_format($item->harga) }}
+                            </small>    
                         </div>
 
                         <div class="fw-bold text-primary">
