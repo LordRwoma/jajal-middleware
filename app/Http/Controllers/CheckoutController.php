@@ -3,17 +3,49 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Session;
+use Illuminate\Http\RedirectResponse;
 use App\Models\Order;
+use App\Models\Keranjang;
 
 class CheckoutController extends Controller
 {
-    // 👇 Fungsi untuk menampilkan halaman checkout
+    public function index()
+    {
+        $sessionId = Session::getId();
+
+        $keranjang = Keranjang::with(['jasa', 'variasi', 'bahan_isi', 'bahan_cover', 'warna'])
+            ->where('session_id', $sessionId)
+            ->get();
+
+        $subtotal = $keranjang->sum('harga_total');
+
+        return view('dashboard.checkout', compact('keranjang', 'subtotal'));
+    }
+
     public function show()
     {
         return view('dashboard.checkout');
     }
 
-    // 👇 Fungsi untuk menyimpan data checkout ke database
+    public function submit(Request $request): RedirectResponse
+    {
+        $sessionId = Session::getId();
+
+        $keranjang = Keranjang::where('session_id', $sessionId)->get();
+
+        if ($keranjang->isEmpty()) {
+            return redirect()->route('dashboard.checkout')
+                ->with('error', 'Keranjang kosong. Silakan pilih layanan terlebih dahulu.');
+        }
+
+        Keranjang::where('session_id', $sessionId)->delete();
+
+        return redirect()->route('dashboard.checkout')
+            ->with('checkout_success', 'Pesanan berhasil dibuat! Kami segera memprosesnya.')
+            ->with('keranjang_cleared', true);
+    }
+
     public function store(Request $request)
     {
         $data = $request->validate([
