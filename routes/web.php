@@ -2,17 +2,17 @@
 
 use Illuminate\Support\Facades\Route;
 
+// Controllers
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\KatalogController;
-use App\Http\Controllers\DetailJasaController;
 use App\Http\Controllers\KeranjangController;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\InvoiceController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\AdminController;
+use App\Http\Controllers\SiBotController;
 use App\Models\Order;
-
 
 /*
 |--------------------------------------------------------------------------
@@ -32,13 +32,31 @@ Route::get('/dashboard', [DashboardController::class, 'index'])
 
 /*
 |--------------------------------------------------------------------------
+| SIBOT (CHATBOT)
+|--------------------------------------------------------------------------
+*/
+
+// Halaman SiBot di dashboard
+Route::get('/dashboard/si-bot', [SiBotController::class, 'index'])
+    ->name('dashboard.si-bot');
+
+// Endpoint Ajax untuk kirim pesan dari SiBot (dipakai fetch di Blade)
+Route::post('/dashboard/si-bot/send', [SiBotController::class, 'send'])
+    ->name('sibot.send');
+
+// (Opsional) kalau mau URL pendek /si-bot redirect ke /dashboard/si-bot:
+// Route::redirect('/si-bot', '/dashboard/si-bot');
+
+
+/*
+|--------------------------------------------------------------------------
 | KATALOG (PRODUK & JASA)
 |--------------------------------------------------------------------------
 */
 
 Route::prefix('dashboard/katalog')->group(function () {
 
-    // Halaman utama katalog (produk + jasa) → KatalogController@index
+    // Halaman utama katalog (produk + jasa)
     Route::get('/', [KatalogController::class, 'index'])
         ->name('dashboard.katalog');
 
@@ -46,22 +64,24 @@ Route::prefix('dashboard/katalog')->group(function () {
     Route::get('/produk', [KatalogController::class, 'produk'])
         ->name('dashboard.katalog.produk');
 
-    // Halaman semua produk di dashboard (lihat semua)
-    Route::get('/dashboard/produk', [KatalogController::class, 'produk'])
-        ->name('dashboard.produk');
+    // DETAIL PRODUK
+    Route::get('/produk/{id}', [KatalogController::class, 'produkDetail'])
+        ->name('dashboard.katalog.produk.detail');
 
     // DETAIL JASA
     Route::get('/jasa/{id}', [KatalogController::class, 'detailJasa'])
         ->name('dashboard.katalog.jasa.detail');
 
-    // DETAIL PRODUK (kalau ada di KatalogController)
-    Route::get('/produk/{id}', [KatalogController::class, 'produkDetail'])
-        ->name('dashboard.katalog.produk.detail');
-
     // Tombol beli (opsional)
     Route::get('/beli/{id?}', [KatalogController::class, 'beli'])
         ->name('dashboard.katalog.beli');
 });
+
+// Kalau kamu memang butuh route ini sebagai alias terpisah, boleh taruh di luar prefix:
+/*
+Route::get('/dashboard/produk', [KatalogController::class, 'produk'])
+    ->name('dashboard.produk');
+*/
 
 
 /*
@@ -108,18 +128,12 @@ Route::get('/invoice/{id}/download', [InvoiceController::class, 'download'])
 |--------------------------------------------------------------------------
 */
 
-Route::get('/dashboard/si-bot', function () {
-    return view('dashboard.si-bot');
-})->name('dashboard.si-bot');
-
 Route::get('/dashboard/lacak-pesanan', function () {
     // ambil semua pesanan, urutkan dari terbaru
     $orders = Order::orderBy('created_at', 'desc')->get();
 
     return view('dashboard.lacak-pesanan', compact('orders'));
 })->name('dashboard.lacak-pesanan');
-
-
 
 
 /*
