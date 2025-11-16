@@ -4,6 +4,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\KatalogController;
 use App\Http\Controllers\DetailJasaController;
 use App\Http\Controllers\KeranjangController;
+use App\Http\Controllers\CheckoutController;
 
 /*
 |--------------------------------------------------------------------------
@@ -11,13 +12,10 @@ use App\Http\Controllers\KeranjangController;
 |--------------------------------------------------------------------------
 */
 
-Route::get('/', function () {
-    return view('home');
-})->name('home');
+Route::get('/', fn() => view('home'))->name('home');
 
-Route::get('/dashboard', function () {
-    return view('dashboard.index');
-})->name('dashboard');
+Route::get('/dashboard', fn() => view('dashboard.index'))
+    ->name('dashboard');
 
 
 /*
@@ -26,7 +24,7 @@ Route::get('/dashboard', function () {
 |--------------------------------------------------------------------------
 */
 
-Route::prefix('/dashboard/katalog')->group(function () {
+Route::prefix('dashboard/katalog')->group(function () {
 
     // Halaman utama katalog
     Route::get('/', [KatalogController::class, 'index'])
@@ -36,21 +34,19 @@ Route::prefix('/dashboard/katalog')->group(function () {
     Route::get('/produk', [KatalogController::class, 'produk'])
         ->name('dashboard.katalog.produk');
 
-    // DETAIL JASA (PENTING!)
-    Route::get('/jasa/{id}', [KatalogController::class, 'detailJasa'])
+    // DETAIL JASA
+    Route::get('/jasa/{id}', [DetailJasaController::class, 'show'])
         ->name('dashboard.katalog.jasa.detail');
 
     // DETAIL PRODUK
-    Route::get('/produk/{id}', [KatalogController::class, 'produkDetail'])
+    Route::get('/produk/detail/{id}', [KatalogController::class, 'produkDetail'])
         ->name('dashboard.katalog.produk.detail');
 
-    // Tombol beli (opsional)
+    // Tombol beli
     Route::get('/beli/{id?}', [KatalogController::class, 'beli'])
         ->name('dashboard.katalog.beli');
 });
 
-Route::get('/dashboard/katalog/jasa/{id}', [DetailJasaController::class, 'show'])
-    ->name('dashboard.katalog.jasa.detail');
 
 /*
 |--------------------------------------------------------------------------
@@ -58,14 +54,21 @@ Route::get('/dashboard/katalog/jasa/{id}', [DetailJasaController::class, 'show']
 |--------------------------------------------------------------------------
 */
 
-Route::get('/dashboard/keranjang', function () {
-    return view('dashboard.keranjang');
-})->name('dashboard.keranjang');
+// KERANJANG
+Route::prefix('dashboard/keranjang')->group(function () {
 
-// Tambah item ke keranjang
-Route::post('/dashboard/keranjang/tambah', [KeranjangController::class, 'tambah'])
-    ->name('dashboard.keranjang.tambah');
+    Route::get('/', [KeranjangController::class, 'index'])
+        ->name('dashboard.keranjang');
 
+    Route::post('/tambah', [KeranjangController::class, 'tambah'])
+        ->name('dashboard.keranjang.tambah');
+
+    Route::post('/update/{id}', [KeranjangController::class, 'updateQty'])
+        ->name('dashboard.keranjang.update');
+
+    Route::delete('/hapus/{id}', [KeranjangController::class, 'hapus'])
+        ->name('dashboard.keranjang.hapus'); // <-- FIX
+});
 
 /*
 |--------------------------------------------------------------------------
@@ -73,9 +76,10 @@ Route::post('/dashboard/keranjang/tambah', [KeranjangController::class, 'tambah'
 |--------------------------------------------------------------------------
 */
 
-Route::get('/dashboard/checkout', function () {
-    return view('dashboard.checkout');
-})->name('dashboard.checkout');
+Route::get('dashboard/checkout', [CheckoutController::class, 'index'])
+    ->name('dashboard.checkout');
+Route::post('dashboard/checkout/submit', [CheckoutController::class, 'submit'])
+    ->name('dashboard.checkout.submit');
 
 
 /*
@@ -84,13 +88,11 @@ Route::get('/dashboard/checkout', function () {
 |--------------------------------------------------------------------------
 */
 
-Route::get('/dashboard/si-bot', function () {
-    return view('dashboard.si-bot');
-})->name('dashboard.si-bot');
+Route::get('dashboard/si-bot', fn() => view('dashboard.si-bot'))
+    ->name('dashboard.si-bot');
 
-Route::get('/dashboard/lacak-pesanan', function () {
-    return view('dashboard.lacak-pesanan');
-})->name('dashboard.lacak-pesanan');
+Route::get('dashboard/lacak-pesanan', fn() => view('dashboard.lacak-pesanan'))
+    ->name('dashboard.lacak-pesanan');
 
 
 /*
@@ -99,26 +101,23 @@ Route::get('/dashboard/lacak-pesanan', function () {
 |--------------------------------------------------------------------------
 */
 
-Route::get('/admin/login', function () {
-    return view('admin.adminlogin');
-})->name('admin.adminlogin');
+Route::prefix('admin')->group(function () {
 
-Route::get('/admin/dashboard', function () {
-    return view('admin.admindashboard');
-})->name('admin.admindashboard');
+    Route::get('/login', fn() => view('admin.adminlogin'))
+        ->name('admin.adminlogin');
 
-Route::get('/admin/dashboard/kelola-jasa', function () {
-    return view('admin.kelolajasa');
-})->name('admin.kelolajasa');
+    Route::get('/dashboard', fn() => view('admin.admindashboard'))
+        ->name('admin.admindashboard');
 
-Route::get('/admin/dashboard/kelola-produk', function () {
-    return view('admin.kelolaproduk');
-})->name('admin.kelolaproduk');
+    Route::get('/dashboard/kelola-jasa', fn() => view('admin.kelolajasa'))
+        ->name('admin.kelolajasa');
 
-Route::get('/admin/dashboard/kelola-pesanan', function () {
-    return view('admin.kelolapesanan');
-})->name('admin.kelolapesanan');
+    Route::get('/dashboard/kelola-produk', fn() => view('admin.kelolaproduk'))
+        ->name('admin.kelolaproduk');
 
-Route::get('/admin/dashboard/kelola-keuangan', function () {
-    return view('admin.kelolakeuangan');
-})->name('admin.kelolakeuangan');
+    Route::get('/dashboard/kelola-pesanan', fn() => view('admin.kelolapesanan'))
+        ->name('admin.kelolapesanan');
+
+    Route::get('/dashboard/kelola-keuangan', fn() => view('admin.kelolakeuangan'))
+        ->name('admin.kelolakeuangan');
+});

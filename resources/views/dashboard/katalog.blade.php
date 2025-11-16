@@ -22,7 +22,7 @@
 
                 {{-- GAMBAR JASA DINAMIS --}}
                 <div class="jasa-img"
-                    style="background-image: url('{{ asset('images/' . $item->gambar) }}');">
+                    style="background-image: url('{{ asset('images/' . $item->gambar) }}')">
                 </div>
 
                 <div class="jasa-info">
@@ -35,7 +35,6 @@
                     <p class="jasa-desc">{{ $item->deskripsi }}</p>
                 </div>
 
-                {{-- ROUTE DETAIL JASA YANG BENAR --}}
                 <a href="{{ route('dashboard.katalog.jasa.detail', $item->id) }}" class="btn-cart">Beli</a>
             </div>
         @empty
@@ -45,40 +44,39 @@
 </section>
 
 
-    {{-- =================== BAGIAN PRODUK =================== --}}
-    <section class="produk-section produk-section-spaced">
-        <div class="section-header">
-            <h3 class="section-title">Katalog Produk</h3>
-            <a href="{{ route('dashboard.katalog.produk') }}" class="lihat-semua">Lihat Semua →</a>
-        </div>
+{{-- =================== BAGIAN PRODUK =================== --}}
+<section class="produk-section produk-section-spaced">
+    <div class="section-header">
+        <h3 class="section-title">Katalog Produk</h3>
+        <a href="{{ route('dashboard.katalog.produk') }}" class="lihat-semua">Lihat Semua →</a>
+    </div>
 
-        <div class="produk-grid center-grid">
-            @forelse($produk as $item)
-                <div class="produk-card">
+    <div class="produk-grid center-grid">
+        @forelse($produk as $item)
+            <div class="produk-card">
 
-                    {{-- GAMBAR PRODUK DINAMIS --}}
-                    <div class="produk-img"
-                        style="background-image: url('{{ asset('images/' . $item->gambar) }}');">
-                    </div>
-
-                    <div class="produk-info">
-                        <h4>{{ $item->nama }}</h4>
-
-                        {{-- Hanya tampilkan harga jika tidak 0 --}}
-                        @if($item->harga > 0)
-                            <p class="produk-price">Rp {{ number_format($item->harga, 0, ',', '.') }}</p>
-                        @endif
-
-                        <p class="produk-desc">{{ $item->deskripsi }}</p>
-                    </div>
-
-                    <a href="{{ route('dashboard.katalog.beli', ['id' => $item->id]) }}" class="btn-cart">Beli</a>
+                {{-- GAMBAR PRODUK DINAMIS --}}
+                <div class="produk-img"
+                    style="background-image: url('{{ asset('images/' . $item->gambar) }}');">
                 </div>
-            @empty
-                <p>Tidak ada produk tersedia saat ini.</p>
-            @endforelse
-        </div>
-    </section>
+
+                <div class="produk-info">
+                    <h4>{{ $item->nama }}</h4>
+
+                    @if($item->harga > 0)
+                        <p class="produk-price">Rp {{ number_format($item->harga, 0, ',', '.') }}</p>
+                    @endif
+
+                    <p class="produk-desc">{{ $item->deskripsi }}</p>
+                </div>
+
+                <a href="{{ route('dashboard.katalog.beli', ['id' => $item->id]) }}" class="btn-cart">Beli</a>
+            </div>
+        @empty
+            <p>Tidak ada produk tersedia saat ini.</p>
+        @endforelse
+    </div>
+</section>
 
 </div>
 @endsection
