@@ -157,5 +157,8 @@ Route::controller(AdminController::class)->group(function () {
     Route::get('/admin/dashboard', 'index')->name('admin.dashboard');
     Route::get('/admin/dashboard/kelola-jasa', 'kelolaJasa')->name('admin.kelolajasa');
     Route::get('/admin/dashboard/kelola-produk', 'kelolaProduk')->name('admin.kelolaproduk');
-    Route::get('/admin/dashboard/kelola-keuangan', 'kelolaKeuangan')->name('admin.kelolakeuangan');
+    Route::get('/admin/dashboard/kelola-keuangan', [App\Http\Controllers\KeuanganController::class, 'index'])
+     ->name('admin.kelolakeuangan');
 });
+
+
