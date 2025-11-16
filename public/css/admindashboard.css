@@ -1053,3 +1053,94 @@ input:checked + .slider:before {
 .tab-content.active {
   display: block;
 }
+
+/* ==== MODAL DETAIL PESANAN ==== */
+
+.modal-content {
+    border-radius: 18px;
+    padding: 5px 5px 0 5px;
+}
+
+/* HEADER */
+.modal-header {
+    border-bottom: none;
+    padding-bottom: 0;
+}
+
+.modal-title {
+    font-weight: 700;
+    font-size: 1.25rem;
+}
+
+/* LABEL KIRI */
+.modal-body p b {
+    color: #4a4a4a;
+    font-size: 14px;
+}
+
+.modal-body p {
+    margin-bottom: 10px;
+}
+
+/* BADGE STATUS */
+.badge-status {
+    background: #ffeaa7;
+    padding: 6px 12px;
+    border-radius: 12px;
+    font-weight: 600;
+    font-size: 13px;
+    color: #6d4c00;
+}
+
+/* ITEM BOX */
+.item-box {
+    background: #ffffff;
+    border-radius: 14px;
+    padding: 18px;
+    border: 1px solid #eee;
+}
+
+.item-row {
+    display: flex;
+    justify-content: space-between;
+    padding-bottom: 12px;
+    margin-bottom: 12px;
+    border-bottom: 1px solid #e5e5e5;
+}
+
+.item-row:last-child {
+    border-bottom: none;
+    margin-bottom: 0;
+    padding-bottom: 0;
+}
+
+.item-row .item-name {
+    font-weight: 600;
+}
+
+.item-row small {
+    color: #666;
+}
+
+/* TOTAL */
+.total-payment-label {
+    font-weight: bold;
+    margin-top: 20px;
+    font-size: 17px;
+}
+
+.total-payment-value {
+    font-size: 20px;
+    color: #007bff;
+    font-weight: 700;
+}
+
+/* FOOTER BUTTONS */
+.modal-footer {
+    border-top: none;
+}
+
+.modal-footer .btn {
+    border-radius: 8px;
+    padding: 8px 18px;
+}

@@ -58,7 +58,9 @@
             </p>
         </div>
         <div class="order-buttons">
-            <a href="{{ route('order.show', $o->id) }}" class="btn btn-primary">Detail Pesanan</a>
+            <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#modalDetail{{ $o->id }}">
+                Detail Pesanan
+            </button>
 
             <form action="{{ route('order.updateStatus', $o->id) }}" method="POST">
                 @csrf
@@ -96,7 +98,9 @@
             </span></p>
         </div>
         <div class="order-buttons">
-            <a href="{{ route('order.show', $o->id) }}" class="btn btn-primary">Detail</a>
+            <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#modalDetail{{ $o->id }}">
+                Detail Pesanan
+            </button>
 
             <form action="{{ route('order.updateStatus', $o->id) }}" method="POST">
                 @csrf
@@ -127,7 +131,9 @@
             </span></p>
         </div>
         <div class="order-buttons">
-            <a href="{{ route('order.show', $o->id) }}" class="btn btn-primary">Detail</a>
+            <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#modalDetail{{ $o->id }}">
+                Detail Pesanan
+            </button>
 
             <form action="{{ route('order.updateStatus', $o->id) }}" method="POST">
                 @csrf
@@ -159,7 +165,9 @@
             </span></p>
         </div>
         <div class="order-buttons">
-            <a href="{{ route('order.show', $o->id) }}" class="btn btn-primary">Lihat Detail</a>
+            <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#modalDetail{{ $o->id }}">
+                Detail Pesanan
+            </button>
         </div>
     </div>
     @empty
@@ -169,6 +177,127 @@
 
 
 </div>
+
+@foreach ([$baru, $proses, $ambil, $selesai] as $list)
+    @foreach ($list as $o)
+
+<div class="modal fade" id="modalDetail{{ $o->id }}" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+        <div class="modal-content">
+
+            <div class="modal-header">
+                <h5 class="modal-title">Detail Pesanan</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+
+            <div class="modal-body">
+
+                {{-- ROW 1 --}}
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <p><b>Nomor Pesanan</b><br>{{ $o->order_code }}</p>
+                    </div>
+                    <div class="col-md-6 text-md-end">
+                        <p>
+                            <b>Status</b><br>
+                            <span class="badge-status">{{ ucfirst($o->status) }}</span>
+                        </p>
+                    </div>
+                </div>
+
+                {{-- ROW 2 --}}
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <p><b>Nama Pelanggan</b><br>{{ $o->nama }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p><b>Nomor HP</b><br>{{ $o->phone }}</p>
+                    </div>
+                </div>
+
+                {{-- ROW 3 --}}
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <p><b>Tanggal Pesanan</b><br>{{ $o->created_at->format('d/m/Y, H:i:s') }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p><b>Metode Pembayaran</b><br>{{ ucfirst($o->payment_method) }}</p>
+                    </div>
+                </div>
+
+                <h6 class="fw-bold mb-2">Detail Item</h6>
+
+                {{-- ITEM BOX --}}
+                <div class="item-box mb-3">
+                    @foreach ($o->items as $item)
+                    <div class="item-row">
+                        <div>
+                            <span class="badge bg-secondary mb-1">Produk</span>
+                            {{-- Nama Produk --}}
+                            <p class="item-name mb-0">{{ $item->produk->nama_produk }}</p>
+                            {{-- Varian --}}
+                            @if ($item->varian)
+                                <small class="text-muted">Varian: {{ $item->varian->nama_varian }}</small><br>
+                            @endif
+                            {{-- Qty dan harga --}}
+                            <small class="text-muted">
+                                {{ $item->qty }}x @ Rp {{ number_format($item->harga) }}
+                            </small>    
+                        </div>
+
+                        <div class="fw-bold text-primary">
+                            Rp {{ number_format($item->qty * $item->harga) }}
+                        </div>
+                    </div>
+                    @endforeach
+                </div>
+
+                <p class="total-payment-label">Total Pembayaran</p>
+                <p class="total-payment-value">
+                    Rp {{ number_format($o->items->sum(fn($i) => $i->harga * $i->qty)) }}
+                </p>
+
+            </div>
+
+            <div class="modal-footer">
+
+                {{-- BUTTON AUTOMATIS SESUAI STATUS --}}
+                @if ($o->status === 'baru')
+                    <form action="{{ route('order.updateStatus', $o->id) }}" method="POST">
+                        @csrf
+                        <input type="hidden" name="status" value="proses">
+                        <button class="btn btn-success">Proses Pesanan</button>
+                    </form>
+                @elseif ($o->status === 'proses')
+                    <form action="{{ route('order.updateStatus', $o->id) }}" method="POST">
+                        @csrf
+                        <input type="hidden" name="status" value="siap">
+                        <button class="btn btn-success">Tandai Siap Diambil</button>
+                    </form>
+                @elseif ($o->status === 'siap')
+                    <form action="{{ route('order.updateStatus', $o->id) }}" method="POST">
+                        @csrf
+                        <input type="hidden" name="status" value="selesai">
+                        <button class="btn btn-success">Tandai Selesai</button>
+                    </form>
+                @endif
+
+                {{-- WA BUTTON --}}
+                <a href="https://wa.me/{{ $o->phone }}" target="_blank" class="btn btn-secondary">
+                    Hubungi via WhatsApp
+                </a>
+
+                <button class="btn btn-outline-secondary" data-bs-dismiss="modal">Tutup</button>
+
+            </div>
+
+        </div>
+    </div>
+</div>
+
+    @endforeach
+@endforeach
+
 <script>
 function showTab(tab) {
     document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
@@ -178,5 +307,7 @@ function showTab(tab) {
     document.getElementById(`tab-${tab}`).classList.add('active');
 }
 </script>
+
+
 
 @endsection
