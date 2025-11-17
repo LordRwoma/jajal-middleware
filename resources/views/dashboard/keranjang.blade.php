@@ -65,6 +65,10 @@
                                     <p>Warna: <b>{{ $item->warna->nama_warna }}</b></p>
                                 @endif
 
+                                @if($item->page_count)
+                                    <p>Halaman Dokumen: <b>{{ $item->page_count }}</b></p>
+                                @endif
+
                                 {{-- FILE DOWNLOAD --}}
                                 @if ($item->file_url)
                                     <p style="margin-top:6px;">

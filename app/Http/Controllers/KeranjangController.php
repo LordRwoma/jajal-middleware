@@ -43,8 +43,10 @@ class KeranjangController extends Controller
             'bahan_cover_id' => 'nullable|exists:jasa_bahan,id',
             'warna_id'       => 'nullable|exists:jasa_warna,id',
             'qty'            => 'required|integer|min:1',
-            'file_path'      => 'nullable|file|mimes:pdf,doc,docx,jpg,jpeg,png|max:51200',
+            'page_count'     => 'nullable|integer|min:1',
+            'file_path'      => 'required|file|mimes:pdf,doc,docx,jpg,jpeg,png|max:51200',
         ], [
+            'file_path.required' => 'Upload file wajib diisi.',
             'file_path.mimes' => 'Format file harus PDF/DOC/DOCX/JPG/PNG.',
             'file_path.max'   => 'Ukuran file maksimal 50MB.'
         ]);
@@ -70,7 +72,10 @@ class KeranjangController extends Controller
             $bahanCoverID  = null;
         }
 
-        $hargaSatuan = $variasiPrice + $bahanIsiPrice + $bahanCoverPrice + $warnaPrice;
+        $pageCount = $validated['page_count'] ?? 1;
+
+        $hargaPerHalaman = $variasiPrice + $bahanIsiPrice + $bahanCoverPrice + $warnaPrice;
+        $hargaSatuan = $hargaPerHalaman * $pageCount; // harga per rangkap dokumen
         $hargaTotal  = $hargaSatuan * $validated['qty'];
 
         $storedFile = null;
@@ -79,13 +84,14 @@ class KeranjangController extends Controller
             $file = $request->file('file_path');
             $ext  = $file->getClientOriginalExtension();
             $fileName = 'file-' . now()->timestamp . '-' . Str::random(12) . '.' . $ext;
+            $storageKey = 'uploads/' . $fileName;
 
-            Storage::disk('s3')->put($fileName, file_get_contents($file->getRealPath()), [
+            Storage::disk('s3')->put($storageKey, file_get_contents($file->getRealPath()), [
                 'visibility' => 'public',
                 'ContentType' => $file->getMimeType(),
             ]);
 
-            $storedFile = $fileName;
+            $storedFile = $storageKey;
         }
 
         Keranjang::create([
@@ -97,6 +103,7 @@ class KeranjangController extends Controller
             'bahan_cover_id' => $bahanCoverID,
             'warna_id'       => $warnaId,
             'file_path'      => $storedFile,
+            'page_count'     => $pageCount,
             'qty'            => $validated['qty'],
             'harga_satuan'   => $hargaSatuan,
             'harga_total'    => $hargaTotal

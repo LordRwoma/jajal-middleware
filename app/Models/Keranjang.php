@@ -22,6 +22,7 @@ class Keranjang extends Model
 
         'warna_id',
         'file_path',
+        'page_count',
         'qty',
         'harga_satuan',
         'harga_total'
