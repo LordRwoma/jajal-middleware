@@ -17,8 +17,10 @@ document.addEventListener("DOMContentLoaded", () => {
     const btnMinus = document.getElementById("minus");
 
     const totalElement = document.getElementById("total");
+    const inputPageCount = document.getElementById("input_page_count");
 
     const fileInput = document.getElementById("file");
+    const fileError = document.getElementById("file-error");
     const infoHalaman = document.getElementById("info-halaman");
     const jumlahHalamanText = document.getElementById("jumlah-halaman-text");
     const pageCountInput = document.getElementById("input_page_count");
@@ -51,8 +53,8 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
         document.getElementById("input_qty").value = jumlahInput.value;
-        if (pageCountInput) {
-            pageCountInput.value = jumlahHalamanPDF;
+        if (inputPageCount) {
+            inputPageCount.value = jumlahHalamanPDF;
         }
     }
 
@@ -134,11 +136,13 @@ document.addEventListener("DOMContentLoaded", () => {
     // =========================
     if (fileInput) {
         fileInput.addEventListener("change", async function () {
+            if (fileError) fileError.style.display = "none";
             const file = this.files[0];
 
             if (!file) {
                 jumlahHalamanPDF = 1;
                 infoHalaman.style.display = "none";
+                if (inputPageCount) inputPageCount.value = jumlahHalamanPDF;
                 hitungTotal();
                 return;
             }
@@ -146,6 +150,7 @@ document.addEventListener("DOMContentLoaded", () => {
             if (file.type !== "application/pdf") {
                 jumlahHalamanPDF = 1;
                 infoHalaman.style.display = "none";
+                if (inputPageCount) inputPageCount.value = jumlahHalamanPDF;
                 hitungTotal();
                 return;
             }
@@ -158,11 +163,26 @@ document.addEventListener("DOMContentLoaded", () => {
                     jumlahHalamanPDF = pages;
                     jumlahHalamanText.textContent = pages;
                     infoHalaman.style.display = "block";
+                    if (inputPageCount) inputPageCount.value = jumlahHalamanPDF;
                     hitungTotal();
                 });
             };
 
             reader.readAsArrayBuffer(file);
+        });
+    }
+
+    // =========================
+    // CLIENT VALIDATION FILE
+    // =========================
+    const form = document.querySelector("form");
+    if (form && fileInput) {
+        form.addEventListener("submit", (e) => {
+            if (!fileInput.files || fileInput.files.length === 0) {
+                e.preventDefault();
+                if (fileError) fileError.style.display = "block";
+                fileInput.focus();
+            }
         });
     }
 

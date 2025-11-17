@@ -114,11 +114,12 @@
 
 
             {{-- UPLOAD FILE --}}
-            <label class="label">Upload File (Opsional)</label>
+            <label class="label">Upload File (Wajib)</label>
             <div class="file-wrapper">
                 <label for="file" class="custom-file">Upload File</label>
                 <input type="file" name="file_path" id="file" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png">
-                <p class="file-info">Format PDF/DOC/DOCX/JPG/PNG - Maksimal 50 MB</p>
+                <p class="file-info">Wajib upload. Format PDF/DOC/DOCX/JPG/PNG - Maksimal 50 MB</p>
+                <p id="file-error" class="error-text" style="display:none;">File wajib diupload.</p>
                 @error('file_path')
                     <p class="error-text">{{ $message }}</p>
                 @enderror
@@ -152,9 +153,7 @@
                     Buat Pesanan
                 </button>
             </div>
-
         </form>
-
     </div>
 </div>
 
