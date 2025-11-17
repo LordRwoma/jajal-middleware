@@ -3,91 +3,101 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
-<<<<<<< HEAD
-use App\Models\Order;
-=======
+use Illuminate\Support\Facades\Session;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
->>>>>>> admin_jasa
+use App\Models\Keranjang;
+use App\Models\Order;
 
 class CheckoutController extends Controller
 {
-    // 👇 Fungsi untuk menampilkan halaman checkout
     public function show()
     {
-        return view('dashboard.checkout');
+        $sessionId = Session::getId();
+
+        $keranjang = Keranjang::with([
+            'jasa', 'variasi', 'bahan_isi', 'bahan_cover', 'warna'
+        ])->where('session_id', $sessionId)->get();
+
+        $subtotal = $keranjang->sum('harga_total');
+
+        return view('dashboard.checkout', compact('keranjang', 'subtotal'));
     }
 
-    // 👇 Fungsi untuk menyimpan data checkout ke database
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'customer_name'   => 'required|string|max:191',
-            'customer_phone'  => 'required|string|max:50',
-            'payment_method' => 'required|in:cash,qris',
-            'payment_proof'  => 'required_if:payment_method,qris|file|mimes:jpg,jpeg,png,pdf|max:5120',
+            'nama'            => 'required|string|max:100',
+            'phone'           => 'required|string|max:20',
+            'payment_method'  => 'required|in:cash,qris',
+            'bukti'           => 'required_if:payment_method,qris|file|mimes:jpg,jpeg,png,pdf|max:5120',
         ]);
 
         $sessionId = Session::getId();
 
-        if ($request->hasFile('bukti')) {
-            $data['bukti'] = $request->file('bukti')->store('bukti-qris', 'public');
+        $keranjang = Keranjang::where('session_id', $sessionId)->get();
+
+        if ($keranjang->isEmpty()) {
+            return redirect()->route('dashboard.checkout')
+                ->with('error', 'Keranjang kosong.');
         }
 
-        $paymentProofPath = null;
-        if ($validated['payment_method'] === 'qris' && $request->hasFile('payment_proof')) {
-            $file = $request->file('payment_proof');
+        $subtotal = $keranjang->sum('harga_total');
+
+        // SIMPAN ORDER UTAMA (status baru, simpan total)
+        $order = Order::create([
+            'order_code'     => 'ORD-' . strtoupper(Str::random(6)),
+            'nama'           => $validated['nama'],
+            'phone'          => $validated['phone'],
+            'payment_method' => $validated['payment_method'],
+            'status'         => 'baru',
+            'total'          => $subtotal,
+            'bukti'          => null,
+        ]);
+
+        // SIMPAN DETAIL JASA
+        foreach ($keranjang as $item) {
+            $order->details()->create([
+                'jasa_id'        => $item->jasa_id,
+                'variasi_id'     => $item->variasi_id,
+                'bahan_isi_id'   => $item->bahan_isi_id,
+                'bahan_cover_id' => $item->bahan_cover_id,
+                'warna_id'       => $item->warna_id,
+                'file_path'      => $item->file_path,
+                'qty'            => $item->qty,
+                'harga_satuan'   => $item->harga_satuan,
+                'harga_total'    => $item->harga_total,
+            ]);
+        }
+
+        // UPLOAD BUKTI QRIS (KALAU ADA)
+        if ($validated['payment_method'] === 'qris' && $request->hasFile('bukti')) {
+            $file = $request->file('bukti');
             $ext  = $file->getClientOriginalExtension();
             $fileName = 'payment-' . now()->timestamp . '-' . Str::random(12) . '.' . $ext;
-            $storageKey = 'payments/' . $fileName;
 
-            Storage::disk('s3')->put($storageKey, file_get_contents($file->getRealPath()), [
+            Storage::disk('s3')->put($fileName, file_get_contents($file), [
                 'visibility' => 'public',
                 'ContentType' => $file->getMimeType(),
             ]);
 
-            $paymentProofPath = $storageKey;
+            $order->bukti = $fileName;
+            $order->save();
         }
 
-        // TODO: save order header & detail here if needed.
-
+        // HAPUS KERANJANG (tanpa menghapus file karena dipakai di order detail)
         foreach ($keranjang as $item) {
-            $this->deleteStoredFile($item->file_path);
             $item->delete();
         }
 
-        return redirect()->route('dashboard.checkout')
-            ->with('checkout_success', 'Pesanan berhasil dibuat! Kami segera memprosesnya.')
-            ->with('keranjang_cleared', true)
-            ->with('payment_proof_path', $paymentProofPath);
+        return redirect()->route('invoice.show', $order->id)
+            ->with('checkout_success', 'Pesanan berhasil dibuat!');
     }
 
     protected function deleteStoredFile(?string $storedPath): void
     {
-        $storageKey = $this->resolveStorageKey($storedPath);
-
-        if ($storageKey) {
-            Storage::disk('s3')->delete($storageKey);
+        if ($storedPath && Storage::disk('s3')->exists($storedPath)) {
+            Storage::disk('s3')->delete($storedPath);
         }
-    }
-
-    protected function resolveStorageKey(?string $storedValue): ?string
-    {
-        if (!$storedValue) {
-            return null;
-        }
-
-        if (!Str::startsWith($storedValue, ['http://', 'https://'])) {
-            return ltrim($storedValue, '/');
-        }
-
-        $path = trim(parse_url($storedValue, PHP_URL_PATH) ?? '', '/');
-        $bucket = config('filesystems.disks.s3.bucket');
-
-        if ($bucket && Str::startsWith($path, $bucket . '/')) {
-            return substr($path, strlen($bucket) + 1);
-        }
-
-        return $path ?: null;
     }
 }

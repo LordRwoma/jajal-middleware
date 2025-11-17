@@ -13,6 +13,7 @@ use App\Http\Controllers\OrderController;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\SiBotController;
 use App\Http\Controllers\DetailJasaController;
+use App\Http\Controllers\KeuanganController;
 use App\Models\Order;
 
 /*
@@ -29,7 +30,6 @@ Route::get('/', function () {
 // 📦 Dashboard utama pengguna
 Route::get('/dashboard', [DashboardController::class, 'index'])
     ->name('dashboard');
-
 
 /*
 |--------------------------------------------------------------------------
@@ -54,14 +54,12 @@ Route::post('/dashboard/si-bot/send', [SiBotController::class, 'send'])
 | KATALOG (PRODUK & JASA)
 |--------------------------------------------------------------------------
 */
-
 Route::prefix('dashboard/katalog')->group(function () {
 
     // Halaman utama katalog (produk + jasa)
     Route::get('/', [KatalogController::class, 'index'])
         ->name('dashboard.katalog');
 
-    // Halaman semua produk
     Route::get('/produk', [KatalogController::class, 'produk'])
         ->name('dashboard.katalog.produk');
 
@@ -90,8 +88,6 @@ Route::get('/dashboard/produk', [KatalogController::class, 'produk'])
 | KERANJANG
 |--------------------------------------------------------------------------
 */
-
-// KERANJANG
 Route::prefix('dashboard/keranjang')->group(function () {
 
     Route::get('/', [KeranjangController::class, 'index'])
@@ -104,7 +100,7 @@ Route::prefix('dashboard/keranjang')->group(function () {
         ->name('dashboard.keranjang.update');
 
     Route::delete('/hapus/{id}', [KeranjangController::class, 'hapus'])
-        ->name('dashboard.keranjang.hapus'); // <-- FIX
+        ->name('dashboard.keranjang.hapus');
 });
 
 /*
@@ -121,7 +117,7 @@ Route::post('dashboard/checkout/submit', [CheckoutController::class, 'submit'])
 
 /*
 |--------------------------------------------------------------------------
-| CHECKOUT & PESANAN
+| CHECKOUT
 |--------------------------------------------------------------------------
 */
 
@@ -131,81 +127,74 @@ Route::get('/dashboard/checkout', [CheckoutController::class, 'show'])
 Route::post('/orders', [CheckoutController::class, 'store'])
     ->name('orders.store');
 
-// 🧾 Invoice (tampil & download PDF)
+Route::post('/dashboard/checkout/submit', [CheckoutController::class, 'submit'])
+    ->name('dashboard.checkout.submit');
+
+/*
+|--------------------------------------------------------------------------
+| INVOICE
+|--------------------------------------------------------------------------
+*/
 Route::get('/invoice/{id}', [InvoiceController::class, 'show'])
     ->name('invoice.show');
 
 Route::get('/invoice/{id}/download', [InvoiceController::class, 'download'])
     ->name('invoice.download');
 
-
 /*
 |--------------------------------------------------------------------------
-| FITUR LAIN DASHBOARD
+| FITUR LAIN
 |--------------------------------------------------------------------------
 */
+Route::get('dashboard/si-bot', fn() => view('dashboard.si-bot'))
+    ->name('dashboard.si-bot');
 
 Route::get('/dashboard/lacak-pesanan', function () {
-    // ambil semua pesanan, urutkan dari terbaru
     $orders = Order::orderBy('created_at', 'desc')->get();
-
     return view('dashboard.lacak-pesanan', compact('orders'));
 })->name('dashboard.lacak-pesanan');
 
 
 /*
 |--------------------------------------------------------------------------
-| PRODUK (CRUD – kemungkinan buat admin)
+| PRODUK (CRUD)
 |--------------------------------------------------------------------------
 */
-
 Route::resource('/produk', ProductController::class);
 
-
 /*
 |--------------------------------------------------------------------------
 | ADMIN
 |--------------------------------------------------------------------------
 */
-
-/*
-|--------------------------------------------------------------------------
-| ADMIN
-|--------------------------------------------------------------------------
-*/
-
 Route::prefix('admin')->group(function () {
 
-    // LOGIN ADMIN
     Route::get('/login', [AdminController::class, 'login'])
         ->name('admin.login');
 
-    // DASHBOARD
     Route::get('/dashboard', [AdminController::class, 'index'])
         ->name('admin.dashboard');
 
-    // KELOLA JASA
     Route::get('/dashboard/kelola-jasa', [AdminController::class, 'kelolaJasa'])
         ->name('admin.kelolajasa');
 
-    // KELOLA PRODUK
     Route::get('/dashboard/kelola-produk', [AdminController::class, 'kelolaProduk'])
         ->name('admin.kelolaproduk');
 
-    // KELOLA KEUANGAN
-    Route::get('/dashboard/kelola-keuangan', [App\Http\Controllers\KeuanganController::class, 'index'])
+    Route::get('/dashboard/kelola-keuangan', [KeuanganController::class, 'index'])
         ->name('admin.kelolakeuangan');
 
-    // KELOLA PESANAN (OrderController)
-    Route::get('/dashboard/kelola-pesanan', [OrderController::class, 'index'])
-        ->name('admin.kelolapesanan');
+    Route::prefix('/dashboard')->group(function () {
+        Route::get('/kelola-pesanan', [OrderController::class, 'index'])
+            ->name('admin.kelolapesanan');
 
-    Route::get('/dashboard/kelola-pesanan/{id}', [OrderController::class, 'show'])
-        ->name('order.show');
+        Route::get('/kelola-pesanan/{id}', [OrderController::class, 'show'])
+            ->name('order.show');
 
-    Route::post('/dashboard/kelola-pesanan/{id}/status', [OrderController::class, 'updateStatus'])
-        ->name('order.updateStatus');
+        Route::post('/kelola-pesanan/{id}/status', [OrderController::class, 'updateStatus'])
+            ->name('order.updateStatus');
 
-    Route::delete('/dashboard/kelola-pesanan/{id}', [OrderController::class, 'destroy'])
-        ->name('order.destroy');
+        Route::delete('/kelola-pesanan/{id}', [OrderController::class, 'destroy'])
+            ->name('order.destroy');
+    });
 });

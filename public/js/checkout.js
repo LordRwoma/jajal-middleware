@@ -51,7 +51,7 @@ document.addEventListener("DOMContentLoaded", function () {
         uploadInput.addEventListener("change", (e) => {
             const file = e.target.files[0];
             if (file) {
-                alert(`Bukti pembayaran: ${file.name} berhasil diupload ✅.`);
+                alert(`Bukti pembayaran: ${file.name} berhasil diupload.`);
                 if (clientErrorBox) clientErrorBox.style.display = "none";
             }
         });
@@ -61,8 +61,8 @@ document.addEventListener("DOMContentLoaded", function () {
     if (form) {
         form.addEventListener("submit", (e) => {
             const errors = [];
-            const nameInput = form.querySelector("[name='customer_name']");
-            const phoneInput = form.querySelector("[name='customer_phone']");
+            const nameInput = form.querySelector("[name='nama']");
+            const phoneInput = form.querySelector("[name='phone']");
             const method = paymentMethodInput ? paymentMethodInput.value : "cash";
 
             if (nameInput && !nameInput.value.trim()) {

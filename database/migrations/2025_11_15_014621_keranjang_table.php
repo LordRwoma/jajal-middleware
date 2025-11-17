@@ -13,10 +13,7 @@ return new class extends Migration
             $table->id();
             $table->string('session_id')->index();
 
-            $table->foreignId('produk_id')
-                  ->nullable()
-                  ->constrained('produk')
-                  ->nullOnDelete();
+            $table->unsignedBigInteger('produk_id')->nullable();
 
             $table->foreignId('jasa_id')
                   ->nullable()
@@ -43,6 +40,14 @@ return new class extends Migration
             $table->integer('harga_total')->default(0);
 
             $table->timestamps();
+        });
+
+        Schema::table('keranjang', function (Blueprint $table) {
+            // Sesuaikan dengan PK produk: id_produk
+            $table->foreign('produk_id')
+                  ->references('id_produk')
+                  ->on('produk')
+                  ->nullOnDelete();
         });
     }
 
