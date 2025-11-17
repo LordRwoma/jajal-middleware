@@ -108,7 +108,7 @@
 
     <script>
         function addToCart(id) {
-            fetch("{{ route('keranjang.add') }}", {
+            fetch("{{ route('dashboard.keranjang.tambah') }}", {
                 method: "POST",
                 headers: {
                     "X-CSRF-TOKEN": "{{ csrf_token() }}",
