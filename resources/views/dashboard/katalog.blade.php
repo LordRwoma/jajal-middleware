@@ -48,11 +48,6 @@
             </div>
         </section>
 
-        {{-- =================== BAGIAN PRODUK =================== --}}
-        <section class="produk-section produk-section-spaced">
-            <div class="section-header">
-                <h3 class="section-title">Katalog Produk</h3>
-
 {{-- =================== BAGIAN PRODUK =================== --}}
 <section class="produk-section produk-section-spaced">
     <div class="section-header">
@@ -64,23 +59,28 @@
         @forelse($produk as $item)
             <div class="produk-card">
 
-                {{-- GAMBAR PRODUK DINAMIS --}}
-                <div class="produk-img"
-                    style="background-image: url('{{ asset('images/' . $item->gambar) }}');">
-                </div>
+    <div class="produk-img"
+        style="background-image: url('{{ asset('images/' . $item->gambar) }}');">
+    </div>
 
-                <div class="produk-info">
-                    <h4>{{ $item->nama }}</h4>
+    <div class="produk-info">
+        <h4>{{ $item->nama_produk }}</h4>
 
-                    @if($item->harga > 0)
-                        <p class="produk-price">Rp {{ number_format($item->harga, 0, ',', '.') }}</p>
-                    @endif
+        @if($item->harga > 0)
+            <p class="produk-price">Rp {{ number_format($item->harga, 0, ',', '.') }}</p>
+        @endif
 
-                    <p class="produk-desc">{{ $item->deskripsi }}</p>
-                </div>
+        <p class="produk-desc">{{ $item->deskripsi }}</p>
+    </div>
 
-                <a href="{{ route('dashboard.katalog.beli', ['id' => $item->id]) }}" class="btn-cart">Beli</a>
-            </div>
+    <button type="button" class="btn-cart" data-bs-toggle="modal"
+        data-bs-target="#modalVarian" onclick="loadVarian({{ $item->id_produk }})">
+        Beli
+    </button>
+
+
+</div>
+
         @empty
             <p>Tidak ada produk tersedia saat ini.</p>
         @endforelse
@@ -89,13 +89,58 @@
 
     </div>
 
+<!-- Modal Pilih Varian -->
+<div class="modal fade" id="modalVarian" tabindex="-1" aria-labelledby="modalVarianLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+
+      <div class="modal-header">
+        <h5 class="modal-title" id="modalVarianLabel">Pilih Varian Produk</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+
+      <form method="POST" action="{{ route('keranjang.addProduk') }}">
+          @csrf
+
+          <div class="modal-body">
+
+              <input type="hidden" name="produk_id" id="modalProdukID">
+
+              <div class="mb-3">
+                  <label class="form-label">Varian</label>
+                  <select class="form-select" id="modalVarianSelect" name="varian_id" required>
+                      <option value="">Memuat varian...</option>
+                  </select>
+              </div>
+
+              <div class="mb-3">
+                  <label class="form-label">Jumlah</label>
+                  <input type="number" class="form-control" name="qty" min="1" value="1">
+              </div>
+
+          </div>
+
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+            <button type="submit" class="btn btn-primary">Masukkan Keranjang</button>
+          </div>
+
+      </form>
+
+    </div>
+  </div>
+</div>
+
+
     {{-- CSS & JS khusus halaman katalog (opsional, sesuaikan dengan layout-mu) --}}
     <link rel="stylesheet" href="{{ asset('css/katalog.css') }}">
     <script src="{{ asset('js/katalog.js') }}" defer></script>
 
+
+    
     <script>
         function addToCart(nama, harga) {
-            fetch("{{ route('keranjang.add') }}", {
+            fetch("{{ route('dashboard.keranjang.tambah') }}", {
                 method: "POST",
                 headers: {
                     "X-CSRF-TOKEN": "{{ csrf_token() }}",
@@ -118,4 +163,36 @@
                 .catch(err => console.error(err));
         }
     </script>
+
+
+<script>
+function loadVarian(idProduk) {
+    document.getElementById('modalProdukID').value = idProduk;
+
+    let select = document.getElementById('modalVarianSelect');
+    select.innerHTML = `<option value="">Memuat...</option>`;
+
+    fetch('/product/varian/' + idProduk)
+        .then(res => res.json())
+        .then(data => {
+            select.innerHTML = "";
+
+            data.forEach(v => {
+                select.innerHTML += `
+                    <option value="${v.id_varian}">
+                        ${v.nama_varian} - Rp ${Number(v.harga).toLocaleString('id-ID')}
+                    </option>`;
+            });
+
+            if (data.length === 0) {
+                select.innerHTML = `<option value="">Tidak ada varian</option>`;
+            }
+        })
+        .catch(err => {
+            select.innerHTML = `<option value="">Gagal memuat</option>`;
+        });
+}
+</script>
+
 @endsection
+

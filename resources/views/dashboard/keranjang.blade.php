@@ -40,63 +40,85 @@
                 @foreach ($keranjang as $item)
                     <div class="keranjang-item" data-id="{{ $item->id }}">
 
-                        <div class="item-image"
-                            style="background-image: url('{{ asset('images/' . strtolower(str_replace(' ', '', $item->jasa->nama)) . '.png') }}');">
-                        </div>
+    {{-- GAMBAR ITEM --}}
+    <div class="item-image"
+        style="background-image: url(
+            '{{ $item->produk
+                ? asset("images/" . $item->produk->gambar)
+                : asset("images/" . strtolower(str_replace(' ', '', $item->jasa->nama)) . '.png') }}'
+        );">
+    </div>
 
-                        <div class="item-details">
+    <div class="item-details">
 
-                            <p class="item-name">{{ $item->jasa->nama }}</p>
+        {{-- NAMA PRODUK / JASA --}}
+        <p class="item-name">
+            {{ $item->produk ? $item->produk->nama_produk : $item->jasa->nama }}
+        </p>
 
-                            <div class="item-spec">
+        <div class="item-spec">
 
-                                @if($item->variasi)
-                                    <p>Ukuran/Paket: <b>{{ $item->variasi->nama_variasi }}</b></p>
-                                @endif
+            {{-- PRODUK VARIAN --}}
+            @if ($item->produk && $item->varian)
+                <p>Varian: <b>{{ $item->varian->nama_varian }}</b></p>
+            @endif
 
-                                @if ($item->bahan_isi && $item->bahan_cover)
-                                    <p>Bahan Isi: <b>{{ $item->bahan_isi->nama_bahan }}</b></p>
-                                    <p>Bahan Cover: <b>{{ $item->bahan_cover->nama_bahan }}</b></p>
-                                @elseif ($item->bahan_isi)
-                                    <p>Bahan: <b>{{ $item->bahan_isi->nama_bahan }}</b></p>
-                                @endif
+            {{-- JASA VARIASI --}}
+            @if ($item->jasa && $item->variasi)
+                <p>Ukuran/Paket: <b>{{ $item->variasi->nama_variasi }}</b></p>
+            @endif
 
-                                @if($item->warna)
-                                    <p>Warna: <b>{{ $item->warna->nama_warna }}</b></p>
-                                @endif
+            {{-- JASA BAHAN --}}
+            @if ($item->bahan_isi)
+                <p>
+                    {{ $item->bahan_cover ? 'Bahan Isi' : 'Bahan' }}:
+                    <b>{{ $item->bahan_isi->nama_bahan }}</b>
+                </p>
+            @endif
 
-                                {{-- FILE DOWNLOAD --}}
-                                @if ($item->file_url)
-                                    <p style="margin-top:6px;">
-                                        <a href="{{ $item->file_url }}" target="_blank" class="btn-download-file">
-                                            📄 Lihat / Download File
-                                        </a>
-                                    </p>
-                                @endif
+            @if ($item->bahan_cover)
+                <p>Bahan Cover: <b>{{ $item->bahan_cover->nama_bahan }}</b></p>
+            @endif
 
-                            </div>
+            {{-- JASA WARNA --}}
+            @if ($item->warna)
+                <p>Warna: <b>{{ $item->warna->nama_warna }}</b></p>
+            @endif
 
-                            <p class="item-price" data-price="{{ $item->harga_satuan }}">
-                                Rp {{ number_format($item->harga_satuan, 0, ',', '.') }}
-                            </p>
+            {{-- FILE --}}
+            @if ($item->file_url)
+                <p style="margin-top:6px;">
+                    <a href="{{ $item->file_url }}" target="_blank" class="btn-download-file">
+                        📄 Lihat / Download File
+                    </a>
+                </p>
+            @endif
 
-                        </div>
+        </div>
 
-                        <div class="item-actions">
+        {{-- HARGA --}}
+        <p class="item-price" data-price="{{ $item->harga_satuan }}">
+            Rp {{ number_format($item->harga_satuan, 0, ',', '.') }}
+        </p>
 
-                            <div class="quantity-control">
-                                <button class="qty-btn btn-minus">-</button>
-                                <span class="qty-value">{{ $item->qty }}</span>
-                                <button class="qty-btn btn-plus">+</button>
-                            </div>
+    </div>
 
-                            <button class="btn-remove" data-id="{{ $item->id }}">
-                                Hapus
-                            </button>
+    {{-- ACTION BUTTON --}}
+    <div class="item-actions">
 
-                        </div>
+        <div class="quantity-control">
+            <button class="qty-btn btn-minus">-</button>
+            <span class="qty-value">{{ $item->qty }}</span>
+            <button class="qty-btn btn-plus">+</button>
+        </div>
 
-                    </div>
+        <button class="btn-remove" data-id="{{ $item->id }}">
+            Hapus
+        </button>
+
+    </div>
+</div>
+
                 @endforeach
 
             @endif
@@ -133,6 +155,7 @@
 
     </div>
 </div>
+
 
 <style>
 .btn-download-file {

@@ -11,13 +11,25 @@ return new class extends Migration
         Schema::create('keranjang', function (Blueprint $table) {
 
             $table->id();
-            $table->string('session_id')->index();
 
-            $table->foreignId('produk_id')
+            // 🔥 CONNECT KE USER
+            $table->foreignId('user_id')
+                  ->constrained('users')
+                  ->onDelete('cascade');
+
+            // 🔥 CONNECT KE PRODUK
+            $table->foreignId('id_produk')
                   ->nullable()
-                  ->constrained('produk')
+                  ->constrained('produk', 'id_produk')
                   ->nullOnDelete();
 
+            // 🔥 CONNECT KE VARIAN PRODUK
+            $table->foreignId('varian_id')
+                  ->nullable()
+                  ->constrained('varian_produk', 'id_varian')
+                  ->nullOnDelete();
+
+            // 🔥 Jika masih pakai JASA
             $table->foreignId('jasa_id')
                   ->nullable()
                   ->constrained('jasa')
@@ -28,17 +40,16 @@ return new class extends Migration
                   ->constrained('jasa_variasi')
                   ->nullOnDelete();
 
-            // Akan ditambahkan lewat migration kedua
-            // $table->foreignId('bahan_id')->nullable();
-
             $table->foreignId('warna_id')
                   ->nullable()
                   ->constrained('jasa_warna')
                   ->nullOnDelete();
 
+            // FILE JIKA LAYANAN PRINT
             $table->string('file_path')->nullable();
-            $table->integer('qty')->default(1);
 
+            // QTY | HARGA
+            $table->integer('qty')->default(1);
             $table->integer('harga_satuan')->default(0);
             $table->integer('harga_total')->default(0);
 

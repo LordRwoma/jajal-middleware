@@ -11,8 +11,10 @@ class Keranjang extends Model
     protected $table = 'keranjang';
 
     protected $fillable = [
-        'session_id',
-        'produk_id',
+        'user_id',
+        'varian_id',
+        'qty',
+        'id_produk',
         'jasa_id',
         'variasi_id',
 
@@ -22,7 +24,6 @@ class Keranjang extends Model
 
         'warna_id',
         'file_path',
-        'qty',
         'harga_satuan',
         'harga_total'
     ];
@@ -33,7 +34,18 @@ class Keranjang extends Model
 
     public function produk()
     {
-        return $this->belongsTo(Produk::class);
+        return $this->belongsTo(Produk::class, 'id_produk', 'id_produk');
+    }
+
+
+    public function varian()
+    {
+        return $this->belongsTo(VarianProduk::class, 'varian_id', 'id_varian');
+    }
+
+    public function user()
+    {
+        return $this->belongsTo(User::class);
     }
 
     public function jasa()
@@ -61,34 +73,5 @@ class Keranjang extends Model
     public function warna()
     {
         return $this->belongsTo(JasaWarna::class, 'warna_id');
-    }
-
-    /**
-     * Build an accessible URL for the stored document.
-     */
-    public function getFileUrlAttribute(): ?string
-    {
-        if (!$this->file_path) {
-            return null;
-        }
-
-        if (Str::startsWith($this->file_path, ['http://', 'https://'])) {
-            return $this->file_path;
-        }
-
-        $publicBase = config('filesystems.disks.s3.url');
-        if ($publicBase) {
-            return rtrim($publicBase, '/') . '/' . ltrim($this->file_path, '/');
-        }
-
-        try {
-            $ttl = config('filesystems.r2_signed_url_ttl', 30);
-            return Storage::disk('s3')->temporaryUrl(
-                $this->file_path,
-                now()->addMinutes($ttl)
-            );
-        } catch (\Throwable $th) {
-            return null;
-        }
     }
 }

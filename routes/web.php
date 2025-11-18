@@ -12,6 +12,7 @@ use App\Http\Controllers\ProductController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\KeuanganController;
+use App\Http\Controllers\AuthController;
 use App\Models\Order;
 
 /*
@@ -43,8 +44,10 @@ Route::prefix('dashboard/katalog')->group(function () {
     Route::get('/jasa/{id}', [DetailJasaController::class, 'show'])
         ->name('dashboard.katalog.jasa.detail');
 
-    Route::get('/beli/{id?}', [KatalogController::class, 'beli'])
+        Route::post('/beli/{id}', [KatalogController::class, 'beli'])
+        ->middleware('auth')
         ->name('dashboard.katalog.beli');
+
 });
 
 /*
@@ -119,8 +122,8 @@ Route::resource('/produk', ProductController::class);
 */
 Route::prefix('admin')->group(function () {
 
-    Route::get('/login', [AdminController::class, 'login'])
-        ->name('admin.login');
+    // Route::get('/login', [AdminController::class, 'login'])
+    //     ->name('admin.login');
 
     Route::get('/dashboard', [AdminController::class, 'index'])
         ->name('admin.dashboard');
@@ -147,4 +150,36 @@ Route::prefix('admin')->group(function () {
         Route::delete('/kelola-pesanan/{id}', [OrderController::class, 'destroy'])
             ->name('order.destroy');
     });
+
+});
+
+
+Route::middleware('auth')->group(function () {
+    Route::post('/keranjang/tambah-produk', [KeranjangController::class, 'addProduk'])
+        ->name('keranjang.addProduk');
+});
+
+
+
+
+// Halaman login
+Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
+
+// Proses login
+Route::post('/login', [AuthController::class, 'login']);
+
+// REGISTER PAGE
+Route::view('/register', 'auth.register')->name('register');
+Route::post('/register', [AuthController::class, 'register']);
+
+// LOGOUT
+Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+
+// Dashboard
+Route::get('/dashboard', function () {
+    return view('dashboard.index');
+})->middleware('auth')->name('dashboard');
+
+Route::get('/product/varian/{id}', function($id) {
+    return \App\Models\VarianProduk::where('produk_id', $id)->get();
 });

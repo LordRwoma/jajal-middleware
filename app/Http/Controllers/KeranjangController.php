@@ -2,9 +2,9 @@
 
 namespace App\Http\Controllers;
 
+
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Session;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use App\Models\Keranjang;
@@ -12,21 +12,23 @@ use App\Models\Jasa;
 use App\Models\JasaVariasi;
 use App\Models\JasaBahan;
 use App\Models\JasaWarna;
+use App\Models\Produk;
+use App\Models\VarianProduk;
 
 class KeranjangController extends Controller
 {
     public function index()
     {
-        $sessionId = Session::getId();
-
         $keranjang = Keranjang::with([
             'jasa',
             'variasi',
             'bahan_isi',
             'bahan_cover',
-            'warna'
+            'warna',
+            'produk',
+            'varian'
         ])
-        ->where('session_id', $sessionId)
+        ->where('user_id', auth()->id())
         ->get();
 
         return view('dashboard.keranjang', compact('keranjang'));
@@ -34,8 +36,6 @@ class KeranjangController extends Controller
 
     public function tambah(Request $request)
     {
-        $sessionId = Session::getId();
-
         $validated = $request->validate([
             'jasa_id'        => 'required|exists:jasa,id',
             'variasi_id'     => 'nullable|exists:jasa_variasi,id',
@@ -44,9 +44,6 @@ class KeranjangController extends Controller
             'warna_id'       => 'nullable|exists:jasa_warna,id',
             'qty'            => 'required|integer|min:1',
             'file_path'      => 'nullable|file|mimes:pdf,doc,docx,jpg,jpeg,png|max:51200',
-        ], [
-            'file_path.mimes' => 'Format file harus PDF/DOC/DOCX/JPG/PNG.',
-            'file_path.max'   => 'Ukuran file maksimal 50MB.'
         ]);
 
         $jasa = Jasa::findOrFail($validated['jasa_id']);
@@ -58,17 +55,10 @@ class KeranjangController extends Controller
 
         $variasiPrice = optional(JasaVariasi::find($variasiId))->harga ?? 0;
         $warnaPrice   = optional(JasaWarna::find($warnaId))->harga_tinta ?? 0;
-
-        $bahanIsiPrice   = 0;
-        $bahanCoverPrice = 0;
-
-        if ($jasa->id == 4) {
-            $bahanIsiPrice   = optional(JasaBahan::find($bahanIsiID))->harga_bahan ?? 0;
-            $bahanCoverPrice = optional(JasaBahan::find($bahanCoverID))->harga_bahan ?? 0;
-        } else {
-            $bahanIsiPrice = optional(JasaBahan::find($bahanIsiID))->harga_bahan ?? 0;
-            $bahanCoverID  = null;
-        }
+        $bahanIsiPrice   = optional(JasaBahan::find($bahanIsiID))->harga_bahan ?? 0;
+        $bahanCoverPrice = ($jasa->id == 4)
+            ? optional(JasaBahan::find($bahanCoverID))->harga_bahan ?? 0
+            : 0;
 
         $hargaSatuan = $variasiPrice + $bahanIsiPrice + $bahanCoverPrice + $warnaPrice;
         $hargaTotal  = $hargaSatuan * $validated['qty'];
@@ -77,8 +67,7 @@ class KeranjangController extends Controller
 
         if ($request->hasFile('file_path')) {
             $file = $request->file('file_path');
-            $ext  = $file->getClientOriginalExtension();
-            $fileName = 'file-' . now()->timestamp . '-' . Str::random(12) . '.' . $ext;
+            $fileName = 'file-' . now()->timestamp . '-' . Str::random(12) . '.' . $file->getClientOriginalExtension();
 
             Storage::disk('s3')->put($fileName, file_get_contents($file->getRealPath()), [
                 'visibility' => 'public',
@@ -89,7 +78,7 @@ class KeranjangController extends Controller
         }
 
         Keranjang::create([
-            'session_id'     => $sessionId,
+            'user_id'        => auth()->id(),
             'produk_id'      => null,
             'jasa_id'        => $validated['jasa_id'],
             'variasi_id'     => $variasiId,
@@ -102,27 +91,23 @@ class KeranjangController extends Controller
             'harga_total'    => $hargaTotal
         ]);
 
-        $targetRoute = $request->input('action') === 'pesan'
-            ? 'dashboard.checkout'
-            : 'dashboard.keranjang';
-
-        $message = $request->input('action') === 'pesan'
-            ? 'Item berhasil ditambahkan. Lanjut ke checkout.'
-            : 'Item berhasil ditambahkan ke keranjang.';
-
-        return redirect()->route($targetRoute)
-            ->with('success', $message);
+        return redirect()
+            ->route('dashboard.keranjang')
+            ->with('success', 'Item berhasil ditambahkan ke keranjang.');
     }
 
     public function updateQty(Request $request, int $id): JsonResponse
     {
-        $data = $request->validate([
+        $request->validate([
             'qty' => 'required|integer|min:1',
         ]);
 
-        $item = $this->findSessionItem($id);
-        $item->qty = $data['qty'];
-        $item->harga_total = $item->harga_satuan * $data['qty'];
+        $item = Keranjang::where('user_id', auth()->id())
+            ->where('id', $id)
+            ->firstOrFail();
+
+        $item->qty = $request->qty;
+        $item->harga_total = $item->harga_satuan * $request->qty;
         $item->save();
 
         return response()->json([
@@ -133,52 +118,60 @@ class KeranjangController extends Controller
 
     public function hapus(int $id): JsonResponse
     {
-        $item = $this->findSessionItem($id);
+        $item = Keranjang::where('user_id', auth()->id())
+            ->where('id', $id)
+            ->firstOrFail();
 
-        $this->deleteStoredFile($item->file_path);
+        if ($item->file_path) {
+            Storage::disk('s3')->delete($item->file_path);
+        }
 
         $item->delete();
 
-        return response()->json([
-            'message' => 'Item berhasil dihapus.',
+        return response()->json(['message' => 'Item berhasil dihapus.']);
+    }
+
+    public function addProduk(Request $request)
+    {
+        $request->validate([
+            'produk_id' => 'required|exists:produk,id_produk',
+            'varian_id' => 'required|exists:varian_produk,id_varian',
+            'qty'       => 'required|integer|min:1',
         ]);
+
+        $produk = Produk::findOrFail($request->produk_id);
+        $varian = VarianProduk::findOrFail($request->varian_id);
+
+        Keranjang::create([
+            'user_id'      => auth()->id(),
+            'id_produk'    => $produk->id_produk,
+            'varian_id'    => $varian->id_varian,
+            'qty'          => $request->qty,
+            'harga_satuan' => $varian->harga,
+            'harga_total'  => $varian->harga * $request->qty,
+        ]);
+
+        return back()->with('success', 'Produk masuk ke keranjang!');
     }
 
-    protected function findSessionItem(int $id): Keranjang
+
+    public function beli($id)
     {
-        $sessionId = Session::getId();
 
-        return Keranjang::where('session_id', $sessionId)
-            ->where('id', $id)
-            ->firstOrFail();
-    }
+        dd('controller berjalan');
+        $produk = Produk::findOrFail($id);
 
-    protected function deleteStoredFile(?string $storedPath): void
-    {
-        $storageKey = $this->resolveStorageKey($storedPath);
+        Keranjang::create([
+            'user_id'      => auth()->id(),
+            'id_produk'    => $produk->id_produk,
+            'varian_id'    => null,
+            'qty'          => 1,
+            'harga_satuan' => $produk->harga,
+            'harga_total'  => $produk->harga,
+        ]);
 
-        if ($storageKey) {
-            Storage::disk('s3')->delete($storageKey);
-        }
-    }
-
-    protected function resolveStorageKey(?string $storedValue): ?string
-    {
-        if (!$storedValue) {
-            return null;
-        }
-
-        if (!Str::startsWith($storedValue, ['http://', 'https://'])) {
-            return ltrim($storedValue, '/');
-        }
-
-        $path = trim(parse_url($storedValue, PHP_URL_PATH) ?? '', '/');
-        $bucket = config('filesystems.disks.s3.bucket');
-
-        if ($bucket && Str::startsWith($path, $bucket . '/')) {
-            return substr($path, strlen($bucket) + 1);
-        }
-
-        return $path ?: null;
+        return redirect()
+            ->route('dashboard.keranjang')
+            ->with('success', 'Produk berhasil masuk ke keranjang!');
     }
 }

@@ -15,6 +15,7 @@ class DatabaseSeeder extends Seeder
             JasaWarnaSeeder::class,
             ProdukSeeder::class,
             VarianProdukSeeder::class,
+            UserSeeder::class,
             
         ]);
 
