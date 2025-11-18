@@ -5,7 +5,7 @@
 @section('content')
     <div class="page-header">
         <h2 class="page-title">Katalog SiRoma</h2>
-        <p class="page-subtitle">Temukan berbagai produk & jasa percetakan terbaik dengan harga bersahabat.</p>
+        <p class="page-subtitle">Temukan berbagai produk & ` percetakan terbaik dengan harga bersahabat.</p>
     </div>
 
     <div class="katalog-wrapper">

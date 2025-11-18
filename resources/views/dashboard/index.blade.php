@@ -10,7 +10,6 @@
                     <path d="M0,150 Q100,50 200,150 T400,150" stroke="#fff" stroke-width="2" fill="none"
                         stroke-dasharray="5,5" />
                 </svg>
-                <span class="path-text">Hayuk Yuk! Bureng Si Roma</span>
             </div>
 
             <h2 class="hero-banner-title">

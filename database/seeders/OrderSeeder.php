@@ -61,35 +61,38 @@ class OrderSeeder extends Seeder
 
 
     private function addItems($orderId, $items)
-    {
-        $jumlahItem = rand(2, 4); // 2–4 item per order
+{
+    $jumlahItem = rand(2, 4); // 2–4 item per order
 
-        for ($i = 0; $i < $jumlahItem; $i++) {
+    for ($i = 0; $i < $jumlahItem; $i++) {
 
-            // pilih produk valid (1 atau 2)
-            $produk_id = array_rand($items);
+        // pilih produk valid (1 atau 2)
+        $produk_id = array_rand($items);
 
-            // pilih varian valid
-            $varian_id = $items[$produk_id][array_rand($items[$produk_id])];
+        // pilih varian valid
+        $varian_id = $items[$produk_id][array_rand($items[$produk_id])];
 
-            // ===============================
-            // Harga → diambil dari data asli
-            // ===============================
-            if (!is_null($varian_id)) {
-                // harga dari varian
-                $harga = VarianProduk::find($varian_id)?->harga ?? 0;
-            } else {
-                // harga dari produk
-                $harga = Produk::find($produk_id)?->harga ?? 0;
-            }
-
-            OrderItem::create([
-                'order_id'  => $orderId,
-                'produk_id' => $produk_id,
-                'varian_id' => $varian_id,
-                'qty'       => rand(1, 4),
-                'harga'     => $harga,
-            ]);
+        // ambil harga
+        if (!is_null($varian_id)) {
+            $harga = VarianProduk::find($varian_id)?->harga ?? 0;
+        } else {
+            $harga = Produk::find($produk_id)?->harga ?? 0;
         }
+
+        // ====== Create OrderItem ======
+        OrderItem::create([
+            'order_id'       => $orderId,
+            'produk_id'      => $produk_id,
+            'jasa_id'        => null,
+            'varian_id'      => $varian_id,
+            'variasi_id'     => null,
+            'bahan_isi_id'   => null,
+            'bahan_cover_id' => null,
+            'warna_id'       => null,
+            'qty'            => rand(1, 4),
+            'harga'          => $harga,
+        ]);
     }
+}
+    
 }

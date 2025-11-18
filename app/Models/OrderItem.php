@@ -11,7 +11,12 @@ class OrderItem extends Model
     protected $fillable = [
         'order_id',
         'produk_id',
+        'jasa_id',
         'varian_id',
+        'variasi_id',
+        'bahan_isi_id',
+        'bahan_cover_id',
+        'warna_id',
         'qty',
         'harga',
     ];
@@ -20,21 +25,43 @@ class OrderItem extends Model
     // RELASI
     // ==========================
 
-    // 1 Order memiliki banyak OrderItem
     public function order()
     {
         return $this->belongsTo(Order::class);
     }
 
-    // Relasi ke Produk
     public function produk()
     {
         return $this->belongsTo(Produk::class, 'produk_id', 'id_produk');
     }
 
-    // Relasi ke Varian Produk
+    public function jasa()
+    {
+        return $this->belongsTo(Jasa::class, 'jasa_id', 'id');
+    }
+
     public function varian()
     {
         return $this->belongsTo(VarianProduk::class, 'varian_id', 'id_varian');
+    }
+
+    public function variasi()
+    {
+        return $this->belongsTo(JasaVariasi::class, 'variasi_id', 'id');
+    }
+
+    public function bahanIsi()
+    {
+        return $this->belongsTo(JasaBahan::class, 'bahan_isi_id', 'id');
+    }
+
+    public function bahanCover()
+    {
+        return $this->belongsTo(JasaBahan::class, 'bahan_cover_id', 'id');
+    }
+
+    public function warna()
+    {
+        return $this->belongsTo(JasaWarna::class, 'warna_id', 'id');
     }
 }

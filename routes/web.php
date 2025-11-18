@@ -48,6 +48,11 @@ Route::prefix('dashboard/katalog')->group(function () {
         ->middleware('auth')
         ->name('dashboard.katalog.beli');
 
+        Route::post('/beli-jasa/{id}', [KeranjangController::class, 'beliJasa'])
+        ->middleware('auth')
+        ->name('dashboard.katalog.beli.jasa');
+
+
 });
 
 /*
@@ -184,3 +189,8 @@ Route::get('/dashboard', function () {
 Route::get('/product/varian/{id}', function($id) {
     return \App\Models\VarianProduk::where('produk_id', $id)->get();
 });
+
+Route::post('/keranjang/add', [KeranjangController::class, 'addProduk'])
+    ->middleware('auth')
+    ->name('keranjang.add');
+

@@ -56,3 +56,6 @@ class KatalogController extends Controller
         ->with('success', 'Produk berhasil masuk ke keranjang!');
 }
 }
+
+
+    

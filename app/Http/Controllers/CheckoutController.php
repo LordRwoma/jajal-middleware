@@ -92,16 +92,30 @@ class CheckoutController extends Controller
             'status' => 'baru',
         ]);
 
-        // Create Order Items
         foreach ($keranjang as $item) {
-            OrderItem::create([
-                'order_id' => $order->id,
-                'produk_id' => $item->id_produk,
-                'varian_id' => $item->varian_id,
-                'qty' => $item->qty,
-                'harga' => $item->harga_total,
-            ]);
-        }
+
+    OrderItem::create([
+        'order_id'       => $order->id,
+
+        // PRODUK / JASA
+        'produk_id'      => $item->id_produk,
+        'jasa_id'        => $item->jasa_id,
+
+        // PRODUK
+        'varian_id'      => $item->varian_id,
+
+        // JASA
+        'variasi_id'     => $item->variasi_id,
+        'bahan_isi_id'   => $item->bahan_isi_id,
+        'bahan_cover_id' => $item->bahan_cover_id,
+        'warna_id'       => $item->warna_id,
+
+        // UMUM
+        'qty'            => $item->qty,
+        'harga'          => $item->harga_satuan,
+    ]);
+}
+
 
         // Kosongkan keranjang
         Keranjang::where('user_id', auth()->id())->delete();

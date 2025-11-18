@@ -174,4 +174,27 @@ class KeranjangController extends Controller
             ->route('dashboard.keranjang')
             ->with('success', 'Produk berhasil masuk ke keranjang!');
     }
+    
+    public function beliJasa($id)
+{
+    $jasa = Jasa::findOrFail($id);
+
+    Keranjang::create([
+        'user_id'        => auth()->id(),
+        'id_produk'      => null,
+        'jasa_id'        => $jasa->id,
+        'variasi_id'     => null,
+        'bahan_isi_id'   => null,
+        'bahan_cover_id' => null,
+        'warna_id'       => null,
+        'qty'            => 1,
+        'harga_satuan'   => $jasa->harga,
+        'harga_total'    => $jasa->harga,
+    ]);
+
+    return redirect()
+        ->route('dashboard.keranjang')
+        ->with('success', 'Jasa berhasil masuk ke keranjang!');
+}
+
 }

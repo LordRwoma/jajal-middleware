@@ -68,11 +68,25 @@
 
                                 {{-- Info --}}
                                 <div class="flex-grow-1">
-                                    <h6 class="m-0">{{ $item->produk->nama_produk }}</h6>
+                                    <h6 class="m-0">
+                                        {{ $item->produk->nama_produk ?? $item->jasa->nama ?? 'Tanpa Nama' }}
+                                    </h6>
+
                                     <small class="text-muted">
-                                        {{ $item->varian->nama_varian ?? '' }}
+                                        {{-- Untuk produk --}}
+                                        @if($item->varian_id)
+                                            {{ $item->varian->nama_varian }}
+                                        @endif
+
+                                        {{-- Untuk jasa: variasi, warna, bahan --}}
+                                        @if($item->variasi) • {{ $item->variasi->nama }} @endif
+                                        @if($item->warna) • {{ $item->warna->nama }} @endif
+                                        @if($item->bahan_isi) • Isi: {{ $item->bahan_isi->nama }} @endif
+                                        @if($item->bahan_cover) • Cover: {{ $item->bahan_cover->nama }} @endif
+
                                         | {{ $item->qty }}x
                                     </small>
+
                                 </div>
 
                                 {{-- Harga --}}
