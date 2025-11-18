@@ -1,6 +1,6 @@
 @extends('layouts.dashboardadmin')
 
-@section('title', 'Admin Login  - SiRoma')
+@section('title', 'Admin Dashboard - SiRoma')
 
 @section('content')
     <aside class="sidebar">
@@ -35,42 +35,25 @@
         <div class="col-md-3">
           <div class="card card-summary">
             <h6>Pesanan Baru</h6>
-            <h4>1</h4>
+            <h4>{{ $stats['baru'] }}</h4>
           </div>
         </div>
         <div class="col-md-3">
           <div class="card card-summary">
             <h6>Dalam Proses</h6>
-            <h4>0</h4>
+            <h4>{{ $stats['proses'] }}</h4>
           </div>
         </div>
         <div class="col-md-3">
           <div class="card card-summary">
             <h6>Total Pesanan</h6>
-            <h4>1</h4>
+            <h4>{{ $stats['total'] }}</h4>
           </div>
         </div>
         <div class="col-md-3">
           <div class="card card-summary">
             <h6>Pendapatan Total</h6>
-          </div>
-        </div>
-      </div>
-
-      <!-- Pendapatan & Inventory -->
-      <div class="row g-3 mb-4">
-        <div class="col-md-6">
-          <div class="card p-3">
-            <h6>Pendapatan Hari Ini</h6>
-            <p class="text-success fw-bold mb-1">Rp 0</p>
-            <small class="text-muted">Dari 0 pesanan selesai hari ini</small>
-          </div>
-        </div>
-        <div class="col-md-6">
-          <div class="card p-3">
-            <h6><b>Inventory</b></h6>
-            <p class="mb-1">Produk Tersedia <span class="badge bg-success">4 / 4</span></p>
-            <p>Jasa Aktif <span class="badge bg-success">4 / 4</span></p>
+            <h4>Rp {{ number_format($stats['pendapatan'], 0, ',', '.') }}</h4>
           </div>
         </div>
       </div>
@@ -79,20 +62,24 @@
       <div class="card p-3 mb-4">
         <div class="d-flex justify-content-between align-items-center mb-3">
           <h6 class="mb-0">Pesanan Terbaru</h6>
-          <a href="#" class="btn btn-outline-primary btn-sm rounded-pill">Lihat Semua</a>
+          <a href="{{ route('admin.kelolapesanan') }}" class="btn btn-outline-primary btn-sm rounded-pill">Lihat Semua</a>
         </div>
-        <div class="p-3 rounded bg-light border">
+        @forelse ($orders as $o)
+        <div class="p-3 rounded bg-light border mb-2">
           <div class="d-flex justify-content-between">
             <div>
-              <strong>ORD-849267</strong>
-              <p class="text-muted mb-0">aca · 1 item</p>
+              <strong>{{ $o->order_code ?? 'ORD-' . $o->id }}</strong>
+              <p class="text-muted mb-0">{{ $o->nama }} &middot; {{ $o->phone }}</p>
             </div>
             <div class="text-end">
-              <span class="text-primary fw-bold">Rp 11.000</span><br>
-              <span class="badge bg-warning text-dark">Baru</span>
+              <span class="text-primary fw-bold">Rp {{ number_format($o->total, 0, ',', '.') }}</span><br>
+              <span class="badge bg-warning text-dark">{{ ucfirst($o->status ?? 'baru') }}</span>
             </div>
           </div>
         </div>
+        @empty
+          <p class="text-muted mb-0">Belum ada pesanan.</p>
+        @endforelse
       </div>
 
       <!-- Quick Actions -->
