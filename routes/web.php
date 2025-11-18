@@ -76,6 +76,7 @@ Route::prefix('dashboard/keranjang')->group(function () {
 |--------------------------------------------------------------------------
 */
 Route::get('/dashboard/checkout', [CheckoutController::class, 'show'])
+    ->middleware('auth')
     ->name('dashboard.checkout');
 
 Route::post('/orders', [CheckoutController::class, 'store'])
