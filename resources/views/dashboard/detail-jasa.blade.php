@@ -146,10 +146,6 @@
                 <button type="submit" name="action" value="keranjang" class="btn-submit btn-keranjang">
                     Tambahkan ke Keranjang
                 </button>
-
-                <button type="submit" name="action" value="pesan" class="btn-submit btn-pesan">
-                    Buat Pesanan
-                </button>
             </div>
 
         </form>

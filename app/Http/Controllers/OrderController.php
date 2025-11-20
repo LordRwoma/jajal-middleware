@@ -30,17 +30,26 @@ class OrderController extends Controller
             'nama'            => 'required|string',
             'phone'           => 'required|string',
             'payment_method'  => 'required|in:cash,qris',
+            'bukti' => 'nullable|image|max:2048'
+
         ]);
 
         // generate kode unik
         $orderCode = 'ORD-' . strtoupper(substr(uniqid(), -6));
+
+            // SIMPAN GAMBAR BUKTI (JIKA ADA)
+        $buktiPath = null;
+
+        if ($request->hasFile('bukti')) {
+            $buktiPath = $request->file('bukti')->store('bukti', 'public');
+        }
 
         $order = Order::create([
             'order_code'      => $orderCode,
             'nama'            => $request->nama,
             'phone'           => $request->phone,
             'payment_method'  => $request->payment_method,
-            'bukti'           => null,
+            'bukti'           => $buktiPath,
             'status'          => 'baru',
         ]);
 

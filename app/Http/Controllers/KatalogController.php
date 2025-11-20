@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use App\Models\Jasa;
 use App\Models\Produk;
 use App\Models\Keranjang;
+use App\Models\Order;
 use Illuminate\Support\Facades\Auth;
 
 class KatalogController extends Controller
@@ -13,7 +14,9 @@ class KatalogController extends Controller
     public function index()
     {
         $jasa = Jasa::take(5)->get();
-        $produk = Produk::take(5)->get();
+        $produk = Produk::where('tersedia', 1)
+                ->take(5)
+                ->get();
 
         return view('dashboard.katalog', compact('jasa', 'produk'));
     }
@@ -27,8 +30,14 @@ class KatalogController extends Controller
 
     public function produk()
     {
-        $produk = Produk::all();
-        return view('dashboard.produk', compact('produk'));
+            // Ambil semua kategori unik dari tabel produk
+        $kategori = Produk::select('kategori')
+        ->distinct()
+        ->where('tersedia',1)
+        ->whereNotNull('kategori')
+        ->get();
+        $produk = Produk::where('tersedia', 1)->paginate(8);
+        return view('dashboard.produk', compact('produk', 'kategori'));
     }
 
     public function beli($id = null)
@@ -55,6 +64,33 @@ class KatalogController extends Controller
         ->route('dashboard.keranjang')
         ->with('success', 'Produk berhasil masuk ke keranjang!');
 }
+
+
+
+public function lacak()
+{
+    return view('dashboard.lacak-pesanan'); // view yang kamu kirim
+}
+
+public function lacakCari(Request $request)
+{
+    $request->validate([
+        'kode' => 'required'
+    ]);
+
+    // cari berdasarkan order_code atau ID
+    $order = Order::where('order_code', $request->kode)
+                ->orWhere('id', $request->kode)
+                ->with(['items.produk', 'items.varian', 'items.jasa', 'items.variasi', 'items.warna'])
+                ->first();
+
+    if (!$order) {
+        return back()->with('error', 'Nomor pesanan tidak ditemukan.');
+    }
+
+    return view('dashboard.lacak-pesanan', ['orders' => [$order]]);
+}
+
 }
 
 

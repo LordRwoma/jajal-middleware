@@ -223,6 +223,10 @@
                     <div class="col-md-6">
                         <p><b>Metode Pembayaran</b><br>{{ ucfirst($o->payment_method) }}</p>
                     </div>
+                        <p><b>Bukti Pembayaran</b>
+                            @if ($o->bukti)
+                                <img src="{{ asset('storage/' . $o->bukti) }}" width="150">
+                            @endif</p>
                 </div>
 
                 <h6 class="fw-bold mb-2">Detail Item</h6>

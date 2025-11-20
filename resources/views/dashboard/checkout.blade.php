@@ -62,7 +62,7 @@
 
                                 {{-- Gambar --}}
                                 <div style="width:70px; height:70px; background-size:cover;
-                                    background-image:url('{{ asset('images/' . ($item->produk ? $item->produk->gambar : "default.png")) }}');"
+                                    background-image:url('{{ asset('storage/' . ($item->produk ? $item->produk->gambar : "default.png")) }}');"
                                     class="rounded me-3">
                                 </div>
 

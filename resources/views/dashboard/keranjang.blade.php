@@ -44,7 +44,7 @@
     <div class="item-image"
         style="background-image: url(
             '{{ $item->produk
-                ? asset("images/" . $item->produk->gambar)
+                ? asset("storage/" . $item->produk->gambar)
                 : asset("images/" . strtolower(str_replace(' ', '', $item->jasa->nama)) . '.png') }}'
         );">
     </div>

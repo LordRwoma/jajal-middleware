@@ -35,6 +35,7 @@
     <button class="add-product-btn" data-bs-toggle="modal" data-bs-target="#modalTambahProduk">
         + Tambah Produk
     </button>
+
 </div>
 
 
@@ -213,10 +214,13 @@
             <span class="tag">{{ $p->kategori }}</span>
 
             {{-- Switch Tersedia --}}
-            <label class="switch">
-                <input type="checkbox" {{ $p->tersedia ? 'checked' : '' }} >
-                <span class="slider"></span>
-            </label>
+            <form action="{{ route('admin.produk.toggle', $p->id_produk) }}" method="POST" class="d-inline">
+                @csrf
+                <label class="switch">
+                    <input type="checkbox" onchange="this.form.submit()" {{ $p->tersedia ? 'checked' : '' }}>
+                    <span class="slider"></span>
+                </label>
+            </form>
 
             <p class="status">{{ $p->tersedia ? 'Tersedia' : 'Tidak Tersedia' }}</p>
 
@@ -246,6 +250,14 @@
                     Edit
                 </button>
             </div>
+                <form action="{{ route('produk.destroy', $p->id_produk) }}" 
+                    method="POST" 
+                    onsubmit="return confirm('Yakin ingin menghapus produk ini?')" 
+                    style="display: inline-block;">
+                    @csrf
+                    @method('DELETE')
+                    <button class="btn btn-danger">Hapus</button>
+                </form>
 
         </div>
     </div>

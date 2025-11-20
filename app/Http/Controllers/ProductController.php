@@ -206,4 +206,14 @@ class ProductController extends Controller
 
         return redirect()->route('produk.index')->with('success', 'Produk berhasil dihapus');
     }
+
+    public function toggle($id)
+    {
+        $produk = Produk::findOrFail($id);
+        $produk->tersedia = !$produk->tersedia;
+        $produk->save();
+
+        return back();
+    }
+
 }

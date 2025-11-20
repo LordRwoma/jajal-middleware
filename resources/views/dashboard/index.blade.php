@@ -9,7 +9,7 @@
                 <svg class="path-decoration" viewBox="0 0 500 300" preserveAspectRatio="none">
                     <path d="M0,150 Q100,50 200,150 T400,150" stroke="#fff" stroke-width="2" fill="none"
                         stroke-dasharray="5,5" />
-                </svg>
+                </svg>  
             </div>
 
             <h2 class="hero-banner-title">
@@ -43,24 +43,31 @@
         </div>
 
         <div class="product-grid">
-            @for($i = 1; $i <= 6; $i++)
-                <div class="product-card">
-                    <div class="product-image">
-                        <div class="product-placeholder"></div>
-                    </div>
-                    <div class="product-info">
-                        <h4 class="product-name">Banner</h4>
-                        <p class="product-price">Rp 11.000</p>
-                    </div>
-                    <button class="btn-add-cart" onclick="addToCart({{ $i }})">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <circle cx="9" cy="21" r="1" />
-                            <circle cx="20" cy="21" r="1" />
-                            <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6" />
-                        </svg>
-                    </button>
-                </div>
-            @endfor
+@foreach ($jasa as $item)
+    <div class="product-card">
+        <div class="product-image">
+            <div class="product-placeholder"
+                style="background-image: url('{{ asset('images/' . $item->gambar) }}'); background-size: cover;">
+            </div>
+        </div>
+        <div class="product-info">
+            <h4 class="product-name">{{ $item->nama }}</h4>
+
+            @if($item->harga > 0)
+                <p class="product-price">Rp {{ number_format($item->harga) }}</p>
+            @endif
+        </div>
+
+        <a href="{{ route('dashboard.katalog.jasa.detail', $item->id) }}" class="btn-add-cart">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="9" cy="21" r="1" />
+                <circle cx="20" cy="21" r="1" />
+                <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6" />
+            </svg>
+        </a>
+    </div>
+@endforeach
+
         </div>
     </section>
 
@@ -76,25 +83,31 @@
         </div>
 
         <div class="product-grid">
-            @for($i = 1; $i <= 6; $i++)
+            @foreach ($produk as $item)
                 <div class="product-card">
                     <div class="product-image">
-                        <div class="product-placeholder"></div>
+                        <div class="product-placeholder"
+                            style="background-image: url('{{ asset('storage/' . $item->gambar) }}'); background-size: cover;">
+                        </div>
                     </div>
+
                     <div class="product-info">
-                        <h4 class="product-name">Banner</h4>
-                        <p class="product-price">Rp 11.000</p>
+                        <h4 class="product-name">{{ $item->nama_produk }}</h4>
+
+                        @if($item->harga > 0)
+                            <p class="product-price">Rp {{ number_format($item->harga) }}</p>
+                        @endif
                     </div>
-                    <a href="{{ route('dashboard.si-bot') }}" class="btn-add-cart">
+
+                    <a href="{{ route('dashboard.katalog.produk') }}" class="btn-add-cart">
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <circle cx="9" cy="21" r="1" />
                             <circle cx="20" cy="21" r="1" />
                             <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6" />
                         </svg>
                     </a>
-
                 </div>
-            @endfor
+            @endforeach
         </div>
     </section>
 
