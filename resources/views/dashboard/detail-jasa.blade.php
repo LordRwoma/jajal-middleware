@@ -21,7 +21,7 @@
         <p class="subtitle">{{ $jasa->deskripsi }}</p>
 
         {{-- FORM --}}
-        <form action="{{ route('dashboard.keranjang.tambah') }}" method="POST" enctype="multipart/form-data">
+        <form id="formKeranjang" action="{{ route('dashboard.keranjang.tambah') }}" method="POST" enctype="multipart/form-data">
             @csrf
 
             @if ($errors->any())
@@ -64,7 +64,7 @@
                 <select id="bahan_isi" class="input-select">
                     @foreach($bahanIsi as $b)
                         <option value="{{ $b->id }}" data-harga="{{ $b->harga_bahan }}">
-                            {{ $b->nama_bahan }} 
+                            {{ $b->nama_bahan }}
                             ({{ $b->harga_bahan > 0 ? '+ Rp ' . number_format($b->harga_bahan) : 'Gratis' }})
                         </option>
                     @endforeach
@@ -88,7 +88,7 @@
                     <select id="bahan_single" class="input-select">
                         @foreach($bahanIsi as $b)
                             <option value="{{ $b->id }}" data-harga="{{ $b->harga_bahan }}">
-                                {{ $b->nama_bahan }} 
+                                {{ $b->nama_bahan }}
                                 ({{ $b->harga_bahan > 0 ? '+ Rp ' . number_format($b->harga_bahan) : 'Gratis' }})
                             </option>
                         @endforeach
@@ -104,7 +104,7 @@
                 <select id="warna" class="input-select">
                     @foreach($jasa->warna as $w)
                         <option value="{{ $w->id }}" data-harga="{{ $w->harga_tinta }}">
-                            {{ $w->nama_warna }} 
+                            {{ $w->nama_warna }}
                             ({{ $w->harga_tinta > 0 ? '+ Rp ' . number_format($w->harga_tinta) : '' }})
                         </option>
                     @endforeach
@@ -143,7 +143,7 @@
 
             {{-- TOMBOL --}}
             <div class="button-group">
-                <button type="submit" name="action" value="keranjang" class="btn-submit btn-keranjang">
+                <button id="btnKeranjang" type="submit" name="action" value="keranjang" class="btn-submit btn-keranjang">
                     Tambahkan ke Keranjang
                 </button>
             </div>
@@ -156,5 +156,8 @@
 <link rel="stylesheet" href="{{ asset('css/detail-jasa.css') }}">
 <script src="{{ asset('js/detail-jasa.js') }}" defer></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.10.377/pdf.min.js"></script>
+
+{{-- SweetAlert2 --}}
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
 @endsection

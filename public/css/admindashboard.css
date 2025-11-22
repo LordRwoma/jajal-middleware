@@ -195,12 +195,6 @@ body {
   color: #ffdede;
 }
 
-/* Pastikan konten utama tetap muncul di sebelah kanan sidebar */
-.main-content {
-  margin-left: 250px; /* harus ada biar nggak ketiban sidebar */
-  padding: 30px;
-}
-
     /* Bagian search bar di atas */
     .search-section {
     display: flex;
@@ -487,13 +481,6 @@ body {
   color: #ffdede;
 }
 
-/* Pastikan konten utama tetap muncul di sebelah kanan sidebar */
-.main-content {
-  margin-left: 250px; /* harus ada biar nggak ketiban sidebar */
-  padding: 30px;
-}
-
-
 .logo-section {
   text-align: center;
   margin-bottom: 30px;
@@ -535,12 +522,6 @@ body {
 .menu li.active a,
 .menu a:hover {
   background: rgba(255, 255, 255, 0.2);
-}
-
-/* MAIN CONTENT */
-.main-content {
-  flex: 1;
-  padding: 30px 40px;
 }
 
 .topbar {
@@ -586,69 +567,85 @@ body {
 }
 
 .product-grid {
-  display: flex;
-  gap: 20px;
-  flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(260px, 1fr));
+    gap: 30px;
+    justify-content: start;
+    width: 100%;
+    padding-top: 20px;
 }
 
 .product-card {
-  background: white;
-  border-radius: 20px;
-  box-shadow: 0 2px 6px rgba(0,0,0,0.1);
-  padding: 15px;
-  width: 280px;
+    width: 100%;
+    max-width: 330px;
+    background: white;
+    padding: 20px;
+    border-radius: 20px;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.1);
 }
 
 .image-placeholder {
-  background: #457ab5;
-  border-radius: 15px;
-  height: 150px;
+    width: 100%;
+    height: 180px;
+    border-radius: 15px;
+    background: #457ab5;
+    margin-bottom: 15px;
+    overflow: hidden;
 }
 
 .product-info {
-  margin-top: 10px;
+    margin-top: 10px;
 }
 
 .tag {
-  background: #d8ecff;
-  color: #457ab5;
-  padding: 5px 10px;
-  border-radius: 10px;
-  font-size: 12px;
+    background: #d8ecff;
+    color: #457ab5;
+    padding: 6px 12px;
+    border-radius: 12px;
+    font-size: 12px;
 }
 
 .status {
-  display: inline-block;
-  margin-left: 5px;
-  font-size: 12px;
-  color: #555;
+    margin-left: 8px;
+    font-size: 13px;
+    color: #555;
 }
 
 h3 {
-  margin: 5px 0;
+    margin: 10px 0 5px 0;
+    font-weight: 600;
 }
 
 .desc {
-  font-size: 13px;
-  color: #666;
+    font-size: 14px;
+    color: #666;
+    margin-bottom: 15px;
 }
 
 .price p {
-  display: flex;
-  justify-content: space-between;
-  font-size: 14px;
+    display: flex;
+    justify-content: space-between;
+    margin: 0;
+    font-size: 14px;
 }
 
 .price span {
-  color: green;
-  font-weight: 600;
+    color: green;
+    font-weight: 600;
 }
 
 .buttons {
-  display: flex;
-  justify-content: space-between;
-  margin-top: 10px;
+    margin-top: 15px;
+    display: flex;
+    gap: 10px; /* biar ada jarak */
 }
+
+.buttons button,
+.product-card form .btn {
+    padding: 6px 18px;
+    border-radius: 8px;
+}
+
 
 .buttons button {
   border: 1px solid #457ab5;
@@ -774,13 +771,14 @@ input:checked + .slider:before {
       color: #ffdede;
     }
 
-    /* Main Content */
     .main-content {
-      margin-left: 250px;
-      padding: 2rem;
-      background-color: #f8fafc;
-      min-height: 100vh;
-    }
+    margin-left: 250px;        /* pas dengan sidebar */
+    padding: 30px 40px;        /* rapi */
+    width: calc(100% - 250px); /* biar grid ga geser */
+    background-color: #f8fbff;
+    min-height: 100vh;
+    box-sizing: border-box;
+}
 
     .search-box {
       display: flex;
@@ -886,15 +884,6 @@ input:checked + .slider:before {
 .sidebar .logout {
   margin-top: auto;
   color: #ffdede;
-}
-
-/* Main content */
-.main-content {
-  margin-left: 250px;
-  padding: 30px;
-  background-color: #f7f9fc;
-  min-height: 100vh;
-  border-radius: 20px;
 }
 
 /* Search */

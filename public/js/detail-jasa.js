@@ -173,6 +173,48 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     }
 
+// =========================
+// POPUP CONFIRM + SUCCESS
+// =========================
+const formKeranjang = document.getElementById("formKeranjang");
+
+    if (formKeranjang) {
+        formKeranjang.addEventListener("submit", function (e) {
+            e.preventDefault(); // tahan submit dulu
+
+            // pastiin hidden inputs terbaru
+            syncHidden();
+            hitungTotal();
+
+            Swal.fire({
+                title: "Tambah ke keranjang?",
+                text: "Pastikan pilihan ukuran/bahan/warna sudah sesuai ya.",
+                icon: "question",
+                showCancelButton: true,
+                confirmButtonText: "Ya, tambah",
+                cancelButtonText: "Batal",
+                reverseButtons: true,
+                customClass: {
+                    popup: "swal-popup",
+                    confirmButton: "swal-confirm",
+                    cancelButton: "swal-cancel",
+                }
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    Swal.fire({
+                        title: "Berhasil!",
+                        text: "Item ditambahkan ke keranjang.",
+                        icon: "success",
+                        timer: 1200,
+                        showConfirmButton: false,
+                        customClass: { popup: "swal-popup" }
+                    }).then(() => {
+                        formKeranjang.submit(); // lanjut submit beneran
+                    });
+                }
+            });
+        });
+    }
 
     // =========================
     // AWAL LOAD

@@ -151,14 +151,14 @@ class KeranjangController extends Controller
             'harga_total'  => $varian->harga * $request->qty,
         ]);
 
-        return back()->with('success', 'Produk masuk ke keranjang!');
+        return redirect()
+            ->route('dashboard.keranjang')
+            ->with('success', 'Produk masuk ke keranjang!');
     }
 
 
     public function beli($id)
     {
-
-        dd('controller berjalan');
         $produk = Produk::findOrFail($id);
 
         Keranjang::create([

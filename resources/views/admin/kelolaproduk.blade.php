@@ -329,7 +329,4 @@ document.getElementById('btnAddVarianEdit').addEventListener('click', function (
     `;
 });
 </script>
-
-
-
 @endsection
