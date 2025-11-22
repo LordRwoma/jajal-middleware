@@ -14,10 +14,10 @@ class OrderController extends Controller
     public function index()
     {
         return view('admin.kelolapesanan', [
-            'baru'   => Order::where('status', 'baru')->with('items.varian', 'items.produk')->latest()->get(),
-            'proses' => Order::where('status', 'proses')->with('items.varian', 'items.produk')->latest()->get(),
-            'ambil'  => Order::where('status', 'siap')->with('items.varian', 'items.produk')->latest()->get(),
-            'selesai'=> Order::where('status', 'selesai')->with('items.varian', 'items.produk')->latest()->get(),
+            'baru'   => Order::where('status', 'baru')->with('details')->withCount('details')->latest()->get(),
+            'proses' => Order::where('status', 'proses')->with('details')->withCount('details')->latest()->get(),
+            'ambil'  => Order::where('status', 'siap')->with('details')->withCount('details')->latest()->get(),
+            'selesai'=> Order::where('status', 'selesai')->with('details')->withCount('details')->latest()->get(),
         ]);
     }
 
@@ -74,7 +74,7 @@ class OrderController extends Controller
     // ============================
     public function show($id)
     {
-        $order = Order::with('items.produk', 'items.varian')->findOrFail($id);
+        $order = Order::with(['details.jasa', 'details.variasi', 'details.bahanIsi', 'details.bahanCover', 'details.warna'])->findOrFail($id);
 
         return view('admin.detailpesanan', compact('order'));
     }

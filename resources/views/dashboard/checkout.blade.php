@@ -3,179 +3,135 @@
 @section('title', 'Checkout - SiRoma')
 
 @section('content')
+<div class="checkout-container">
 
-<div class="container py-4">
-
-    {{-- HEADER --}}
-    <div class="d-flex align-items-center mb-4">
-        <a href="{{ route('dashboard.katalog') }}" class="btn btn-outline-secondary me-3">
-            ← Kembali
-        </a>
-        <h2 class="m-0">Checkout</h2>
+    <div class="checkout-header">
+        <a href="{{ route('dashboard.katalog') }}" class="btn-back">&larr; Kembali</a>
+        <h2>Checkout</h2>
     </div>
 
-    {{-- ALERT --}}
+    {{-- Notifikasi --}}
     @if(session('success'))
-        <div class="alert alert-success">{{ session('success') }}</div>
+        <div class="alert-success-soft">
+            {{ session('success') }}
+        </div>
     @endif
 
     @if(session('error'))
-        <div class="alert alert-danger">{{ session('error') }}</div>
+        <div class="alert-error-soft">
+            {{ session('error') }}
+        </div>
     @endif
 
-    {{-- FORM CHECKOUT --}}
-    <form method="POST" action="{{ route('orders.store') }}" enctype="multipart/form-data">
+    @if ($errors->any())
+        <div class="alert-error-soft">
+            <ul style="margin:0;padding-left:18px;">
+                @foreach ($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
+
+    <form action="{{ route('orders.store') }}" method="POST" enctype="multipart/form-data">
         @csrf
+        <input type="hidden" id="payment_method_input" name="payment_method" value="cash">
+        <div id="client-error-box" class="form-alert form-alert-error" style="display:none;"></div>
 
-        <div class="row">
-
-            {{-- FORM KIRI --}}
-            <div class="col-lg-7 mb-4">
-
-                {{-- DATA PELANGGAN --}}
-                <div class="card shadow-sm mb-4">
-                    <div class="card-body">
-                        <h4 class="mb-3">Data Pelanggan</h4>
-
-                        <div class="mb-3">
-                            <label class="form-label">Nama Lengkap <span class="text-danger">*</span></label>
-                            <input type="text" name="nama" class="form-control" value="{{ old('nama') }}" required>
-                            @error('nama') <small class="text-danger">{{ $message }}</small> @enderror
-                        </div>
-
-                        <div class="mb-3">
-                            <label class="form-label">Nomor HP (WhatsApp) <span class="text-danger">*</span></label>
-                            <input type="text" name="phone" class="form-control" value="{{ old('phone') }}" required>
-                            @error('phone') <small class="text-danger">{{ $message }}</small> @enderror
-                        </div>
-                    </div>
+        <div class="checkout-content scrollable-section">
+            {{-- Data Pelanggan --}}
+            <div class="section-customer">
+                <h3>Data Pelanggan</h3>
+                <div class="form-group">
+                    <label>Nama Lengkap <span class="required">*</span></label>
+                    <input type="text" name="nama" value="{{ old('nama') }}" placeholder="Masukkan nama lengkap" class="input-field" required>
+                    @error('nama') <small class="text-danger">{{ $message }}</small> @enderror
                 </div>
+                <div class="form-group">
+                    <label>Nomor HP (WhatsApp) <span class="required">*</span></label>
+                    <input type="text" name="phone" value="{{ old('phone') }}" placeholder="Masukkan nomor WhatsApp" class="input-field" required>
+                    @error('phone') <small class="text-danger">{{ $message }}</small> @enderror
+                </div>
+            </div>
 
+            {{-- Pesanan Anda --}}
+            <div class="section-order">
+                <h3>Pesanan Anda</h3>
 
-                {{-- PESANAN --}}
-                <div class="card shadow-sm">
-                    <div class="card-body">
-                        <h4 class="mb-3">Pesanan Anda</h4>
-
-                        @foreach ($keranjang as $item)
-                            <div class="d-flex align-items-center border rounded p-2 mb-2">
-
-                                {{-- Gambar --}}
-                                <div style="width:70px; height:70px; background-size:cover;
-                                    background-image:url('{{ asset('storage/' . ($item->produk ? $item->produk->gambar : "default.png")) }}');"
-                                    class="rounded me-3">
-                                </div>
-
-                                {{-- Info --}}
-                                <div class="flex-grow-1">
-                                    <h6 class="m-0">
-                                        {{ $item->produk->nama_produk ?? $item->jasa->nama ?? 'Tanpa Nama' }}
-                                    </h6>
-
-                                    <small class="text-muted">
-                                        {{-- Untuk produk --}}
-                                        @if($item->varian_id)
-                                            {{ $item->varian->nama_varian }}
-                                        @endif
-
-                                        {{-- Untuk jasa: variasi, warna, bahan --}}
-                                        @if($item->variasi) • {{ $item->variasi->nama }} @endif
-                                        @if($item->warna) • {{ $item->warna->nama }} @endif
-                                        @if($item->bahan_isi) • Isi: {{ $item->bahan_isi->nama }} @endif
-                                        @if($item->bahan_cover) • Cover: {{ $item->bahan_cover->nama }} @endif
-
-                                        | {{ $item->qty }}x
-                                    </small>
-
-                                </div>
-
-                                {{-- Harga --}}
-                                <div class="fw-bold">
-                                    Rp {{ number_format($item->harga_total, 0, ',', '.') }}
+                @if ($keranjang->isEmpty())
+                    <div style="padding: 12px 0; color:#64748b;">
+                        Keranjang kosong. Silakan pilih layanan atau produk terlebih dahulu.
+                    </div>
+                @else
+                    @foreach ($keranjang as $item)
+                        @php
+                            $isProduk = $item->produk !== null;
+                            $displayName = $isProduk ? $item->produk->nama_produk : ($item->jasa->nama ?? 'Tanpa Nama');
+                            $imagePath = $isProduk && $item->produk->gambar
+                                ? asset('storage/' . $item->produk->gambar)
+                                : asset('images/' . strtolower(str_replace(' ', '', $displayName)) . '.png');
+                        @endphp
+                        <div class="order-item">
+                            <div class="item-img" style="background-image:url('{{ $imagePath }}');"></div>
+                            <div class="item-info">
+                                <h4>{{ $displayName }}</h4>
+                                <p>
+                                    @if($item->varian) Varian: {{ $item->varian->nama_varian }} @endif
+                                    @if($item->variasi) | {{ $item->variasi->nama_variasi }} @endif
+                                    @if($item->bahan_isi) | Isi: {{ $item->bahan_isi->nama_bahan }} @endif
+                                    @if($item->bahan_cover) | Cover: {{ $item->bahan_cover->nama_bahan }} @endif
+                                    @if($item->warna) | Warna: {{ $item->warna->nama_warna }} @endif
+                                    @if($item->page_count) | {{ $item->page_count }} hal @endif
+                                </p>
+                                <div class="quantity-control">
+                                    <span class="qty-value">{{ $item->qty }} x</span>
                                 </div>
                             </div>
-                        @endforeach
-
-                    </div>
-                </div>
-
+                            <div class="item-price">Rp {{ number_format($item->harga_total, 0, ',', '.') }}</div>
+                        </div>
+                    @endforeach
+                @endif
             </div>
 
-            {{-- FORM KANAN --}}
-            <div class="col-lg-5">
-
-                {{-- TOTAL --}}
-                <div class="card shadow-sm mb-4">
-                    <div class="card-body">
-                        <h4 class="mb-3">Ringkasan Belanja</h4>
-                        <div class="d-flex justify-content-between">
-                            <span>Subtotal</span>
-                            <strong>Rp {{ number_format($subtotal, 0, ',', '.') }}</strong>
-                        </div>
-                    </div>
-                </div>
-
-                {{-- PEMBAYARAN --}}
-                <div class="card shadow-sm mb-4">
-                    <div class="card-body">
-
-                        <h4 class="mb-3">Metode Pembayaran</h4>
-
-                        <div class="btn-group w-100 mb-3">
-                            <button type="button" class="btn btn-outline-primary active payment-btn"
-                                data-method="cash">💵 Cash</button>
-
-                            <button type="button" class="btn btn-outline-primary payment-btn"
-                                data-method="qris">📱 QRIS</button>
-                        </div>
-
-                        <input type="hidden" name="payment_method" id="payment_method" value="cash">
-                        @error('payment_method') <small class="text-danger">{{ $message }}</small> @enderror
-
-                        {{-- QRIS INPUT --}}
-                        <div id="qris-section" class="mt-3" style="display:none;">
-                            <label class="form-label">Upload Bukti Pembayaran (QRIS)</label>
-                            <input type="file" name="bukti" class="form-control" accept="image/*">
-                            @error('bukti') <small class="text-danger">{{ $message }}</small> @enderror
-
-                            <img src="{{ asset('images/qris-placeholder.png') }}" class="img-fluid mt-3 rounded shadow-sm">
-                        </div>
-
-                    </div>
-                </div>
-
-                {{-- SUBMIT --}}
-                <button type="submit" class="btn btn-primary w-100 py-2">
-                    Buat Pesanan
-                </button>
-
+            {{-- Total --}}
+            <div class="order-total">
+                <h3>TOTAL</h3>
+                <p>Rp {{ number_format($subtotal, 0, ',', '.') }}</p>
             </div>
+
+            {{-- Metode Pembayaran --}}
+            <div class="payment-method">
+                <h3>Metode Pembayaran</h3>
+                <div class="payment-options">
+                    <button type="button" class="payment-btn active" data-method="cash">&#128178; Cash</button>
+                    <button type="button" class="payment-btn" data-method="qris">&#128179; QRIS</button>
+                </div>
+            </div>
+
+            {{-- QRIS Upload --}}
+            <div id="qris-section" class="qris-section" style="display: none;">
+                <div class="qris-container">
+                    <div class="qris-box">
+                        <img src="{{ asset('images/qris-placeholder.png') }}" alt="QRIS" class="qris-image">
+                    </div>
+                    <div class="upload-box">
+                        <label for="bukti-upload" class="upload-label">
+                            <div class="upload-icon">&#128247;</div>
+                            <p>Klik untuk Upload bukti pembayaran</p>
+                        </label>
+                        <input type="file" id="bukti-upload" name="bukti" class="upload-input" accept="image/*" hidden>
+                        @error('bukti') <small class="text-danger">{{ $message }}</small> @enderror
+                    </div>
+                </div>
+            </div>
+
+            {{-- Tombol Buat Pesanan --}}
+            <button type="submit" class="btn-submit">Buat Pesanan</button>
         </div>
 
     </form>
-
 </div>
 
-
-{{-- SCRIPT METODE PEMBAYARAN --}}
-<script>
-document.addEventListener("DOMContentLoaded", () => {
-    const btns = document.querySelectorAll(".payment-btn");
-    const input = document.getElementById("payment_method");
-    const qris = document.getElementById("qris-section");
-
-    btns.forEach(b => {
-        b.addEventListener("click", function() {
-            btns.forEach(x => x.classList.remove("active"));
-            this.classList.add("active");
-
-            let method = this.dataset.method;
-            input.value = method;
-
-            qris.style.display = method === "qris" ? "block" : "none";
-        });
-    });
-});
-</script>
-
+<link rel="stylesheet" href="{{ asset('css/checkout.css') }}">
+<script src="{{ asset('js/checkout.js') }}" defer></script>
 @endsection

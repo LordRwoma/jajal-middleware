@@ -43,10 +43,16 @@ class KeranjangController extends Controller
             'bahan_cover_id' => 'nullable|exists:jasa_bahan,id',
             'warna_id'       => 'nullable|exists:jasa_warna,id',
             'qty'            => 'required|integer|min:1',
-            'file_path'      => 'nullable|file|mimes:pdf,doc,docx,jpg,jpeg,png|max:51200',
+            'page_count'     => 'nullable|integer|min:1',
+            'file_path'      => 'required|file|mimes:pdf,doc,docx,jpg,jpeg,png|max:51200',
+        ], [
+            'file_path.required' => 'Upload file wajib diisi.',
+            'file_path.mimes' => 'Format file harus PDF/DOC/DOCX/JPG/PNG.',
+            'file_path.max'   => 'Ukuran file maksimal 50MB.'
         ]);
 
         $jasa = Jasa::findOrFail($validated['jasa_id']);
+        $pageCount = max((int) ($validated['page_count'] ?? 1), 1);
 
         $variasiId = $validated['variasi_id'] ?? null;
         $warnaId   = $validated['warna_id'] ?? null;
@@ -60,32 +66,36 @@ class KeranjangController extends Controller
             ? optional(JasaBahan::find($bahanCoverID))->harga_bahan ?? 0
             : 0;
 
-        $hargaSatuan = $variasiPrice + $bahanIsiPrice + $bahanCoverPrice + $warnaPrice;
+        $hargaPerHalaman = $variasiPrice + $bahanIsiPrice + $bahanCoverPrice + $warnaPrice;
+        $hargaSatuan = $hargaPerHalaman * $pageCount; // harga per rangkap dokumen
         $hargaTotal  = $hargaSatuan * $validated['qty'];
 
         $storedFile = null;
 
         if ($request->hasFile('file_path')) {
             $file = $request->file('file_path');
-            $fileName = 'file-' . now()->timestamp . '-' . Str::random(12) . '.' . $file->getClientOriginalExtension();
+            $ext  = $file->getClientOriginalExtension();
+            $fileName = 'file-' . now()->timestamp . '-' . Str::random(12) . '.' . $ext;
+            $storageKey = 'uploads/' . $fileName;
 
-            Storage::disk('s3')->put($fileName, file_get_contents($file->getRealPath()), [
+            Storage::disk('s3')->put($storageKey, file_get_contents($file->getRealPath()), [
                 'visibility' => 'public',
                 'ContentType' => $file->getMimeType(),
             ]);
 
-            $storedFile = $fileName;
+            $storedFile = $storageKey;
         }
 
         Keranjang::create([
             'user_id'        => auth()->id(),
-            'produk_id'      => null,
+            'id_produk'      => null,
             'jasa_id'        => $validated['jasa_id'],
             'variasi_id'     => $variasiId,
             'bahan_isi_id'   => $bahanIsiID,
             'bahan_cover_id' => $bahanCoverID,
             'warna_id'       => $warnaId,
             'file_path'      => $storedFile,
+            'page_count'     => $pageCount,
             'qty'            => $validated['qty'],
             'harga_satuan'   => $hargaSatuan,
             'harga_total'    => $hargaTotal
@@ -176,25 +186,25 @@ class KeranjangController extends Controller
     }
     
     public function beliJasa($id)
-{
-    $jasa = Jasa::findOrFail($id);
+    {
+        $jasa = Jasa::findOrFail($id);
 
-    Keranjang::create([
-        'user_id'        => auth()->id(),
-        'id_produk'      => null,
-        'jasa_id'        => $jasa->id,
-        'variasi_id'     => null,
-        'bahan_isi_id'   => null,
-        'bahan_cover_id' => null,
-        'warna_id'       => null,
-        'qty'            => 1,
-        'harga_satuan'   => $jasa->harga,
-        'harga_total'    => $jasa->harga,
-    ]);
+        Keranjang::create([
+            'user_id'        => auth()->id(),
+            'id_produk'      => null,
+            'jasa_id'        => $jasa->id,
+            'variasi_id'     => null,
+            'bahan_isi_id'   => null,
+            'bahan_cover_id' => null,
+            'warna_id'       => null,
+            'qty'            => 1,
+            'harga_satuan'   => $jasa->harga,
+            'harga_total'    => $jasa->harga,
+        ]);
 
-    return redirect()
-        ->route('dashboard.keranjang')
-        ->with('success', 'Jasa berhasil masuk ke keranjang!');
-}
+        return redirect()
+            ->route('dashboard.keranjang')
+            ->with('success', 'Jasa berhasil masuk ke keranjang!');
+    }
 
 }

@@ -17,7 +17,7 @@ return new class extends Migration
                   ->constrained('users')
                   ->onDelete('cascade');
 
-            // 🔥 CONNECT KE PRODUK
+            // 🔥 CONNECT KE PRODUK (sesuai PK id_produk)
             $table->foreignId('id_produk')
                   ->nullable()
                   ->constrained('produk', 'id_produk')
@@ -54,6 +54,14 @@ return new class extends Migration
             $table->integer('harga_total')->default(0);
 
             $table->timestamps();
+        });
+
+        // FK tambahan untuk produk (kolom id_produk)
+        Schema::table('keranjang', function (Blueprint $table) {
+            $table->foreign('id_produk')
+                  ->references('id_produk')
+                  ->on('produk')
+                  ->nullOnDelete();
         });
     }
 

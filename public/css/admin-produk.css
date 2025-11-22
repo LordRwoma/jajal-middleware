@@ -1,0 +1,73 @@
+/* HEADER PRODUK */
+.product-header {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 25px;
+}
+
+.title {
+    font-size: 28px;
+    display: flex;
+    gap: 8px;
+    font-weight: 700;
+}
+
+/* GRID 3 KOLOM */
+.product-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 25px;
+}
+
+/* CARD PRODUK */
+.product-card {
+    background: #fff;
+    border-radius: 20px;
+    padding: 15px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+}
+
+.image-placeholder {
+    background: #457ab5;
+    border-radius: 15px;
+    height: 160px;
+    overflow: hidden;
+}
+
+/* INFO */
+.tag {
+    background: #d8ecff;
+    color: #457ab5;
+    padding: 3px 10px;
+    border-radius: 10px;
+    font-size: 12px;
+}
+
+.status {
+    font-size: 13px;
+    color: #555;
+}
+
+.price p {
+    display: flex;
+    justify-content: space-between;
+    font-size: 14px;
+}
+
+.price span {
+    color: green;
+    font-weight: bold;
+}
+
+/* BUTTONS PRODUK */
+.buttons {
+    margin-top: 10px;
+}
+
+.edit-btn {
+    padding: 6px 14px;
+    border-radius: 10px;
+    border: 1px solid #457ab5;
+    background: white;
+    cursor: pointer;
+}

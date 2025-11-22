@@ -1,0 +1,36 @@
+/* CARD JASA */
+.service-card {
+    border: 1px solid #dee2e6;
+    border-radius: 15px;
+    background: #fff;
+    padding: 20px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+}
+
+/* GAMBAR */
+.service-card .image-placeholder {
+    width: 130px;
+    height: 130px;
+    background: #1e4b8e;
+    border-radius: 15px;
+    margin-right: 20px;
+}
+
+/* TEKS */
+.service-info {
+    flex: 1;
+}
+
+.service-info p {
+    margin-bottom: 6px;
+}
+
+.service-info strong {
+    color: #000;
+}
+
+/* BUTTON EDIT JASA */
+.btn-outline-primary {
+    border-radius: 50px;
+    padding: 4px 14px;
+}

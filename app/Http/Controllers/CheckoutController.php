@@ -4,124 +4,104 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Session;
-use Illuminate\Http\RedirectResponse;
-use App\Models\Order;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use App\Models\Keranjang;
-use App\Models\OrderItem;
+use App\Models\Order;
+
 use Illuminate\Support\Facades\Auth;
+
 class CheckoutController extends Controller
 {
-    public function index()
+    public function show()
     {
-        $sessionId = Session::getId();
-
-        $keranjang = Keranjang::with(['jasa', 'variasi', 'bahan_isi', 'bahan_cover', 'warna'])
-            ->where('session_id', $sessionId)
-            ->get();
-
-        $subtotal = $keranjang->sum('harga_total');
-
-        return view('dashboard.checkout', compact('keranjang', 'subtotal'));
-    }
-
-        public function show()
-    {
-        // pastikan user login
-        if (! Auth::check()) {
+        if (!Auth::check()) {
             return redirect()->route('login')->with('error', 'Silakan login terlebih dahulu.');
         }
 
-        $userId = Auth::id();
-
-        // ambil keranjang user beserta relasi yang diperlukan
         $keranjang = Keranjang::with(['produk', 'varian', 'jasa', 'variasi', 'bahan_isi', 'bahan_cover', 'warna'])
-            ->where('user_id', $userId)
+            ->where('user_id', Auth::id())
             ->get();
 
-        // subtotal: jumlah semua harga_total
+        if ($keranjang->isEmpty()) {
+            return redirect()->route('dashboard.katalog')->with('error', 'Keranjang kosong.');
+        }
+
         $subtotal = $keranjang->sum('harga_total');
 
         return view('dashboard.checkout', compact('keranjang', 'subtotal'));
-    }
-
-    public function submit(Request $request): RedirectResponse
-    {
-        $sessionId = Session::getId();
-
-        $keranjang = Keranjang::where('session_id', $sessionId)->get();
-
-        if ($keranjang->isEmpty()) {
-            return redirect()->route('dashboard.checkout')
-                ->with('error', 'Keranjang kosong. Silakan pilih layanan terlebih dahulu.');
-        }
-
-        Keranjang::where('session_id', $sessionId)->delete();
-
-        return redirect()->route('dashboard.checkout')
-            ->with('checkout_success', 'Pesanan berhasil dibuat! Kami segera memprosesnya.')
-            ->with('keranjang_cleared', true);
     }
 
     public function store(Request $request)
     {
-        $request->validate([
-            'nama' => 'required',
-            'phone' => 'required',
-            'payment_method' => 'required|in:cash,qris',
-            'bukti' => 'nullable|image|max:2048'
+        if (!Auth::check()) {
+            return redirect()->route('login')->with('error', 'Silakan login terlebih dahulu.');
+        }
+
+        $validated = $request->validate([
+            'nama'            => 'required|string|max:100',
+            'phone'           => 'required|string|max:20',
+            'payment_method'  => 'required|in:cash,qris',
+            'bukti'           => 'required_if:payment_method,qris|file|mimes:jpg,jpeg,png,pdf|max:5120',
         ]);
 
-        $keranjang = Keranjang::where('user_id', auth()->id())->get();
+        $keranjang = Keranjang::where('user_id', Auth::id())->get();
         if ($keranjang->isEmpty()) {
             return back()->with('error', 'Keranjang kosong.');
         }
 
-        // Upload bukti QRIS
-        $buktiPath = null;
-        if ($request->payment_method === 'qris' && $request->hasFile('bukti')) {
-            $buktiPath = $request->file('bukti')->store('bukti', 'public');
-        }
+        $subtotal = $keranjang->sum('harga_total');
 
-        // Create Order
         $order = Order::create([
-            'nama' => $request->nama,
-            'phone' => $request->phone,
-            'payment_method' => $request->payment_method,
-            'bukti' => $buktiPath,
-            'order_code' => 'ORD-' . strtoupper(uniqid()),
-            'status' => 'baru',
+            'order_code'     => 'ORD-' . strtoupper(Str::random(6)),
+            'nama'           => $validated['nama'],
+            'phone'          => $validated['phone'],
+            'payment_method' => $validated['payment_method'],
+            'status'         => 'baru',
+            'total'          => $subtotal,
+            'bukti'          => null,
         ]);
 
         foreach ($keranjang as $item) {
+            $order->details()->create([
+                'jasa_id'        => $item->jasa_id,
+                'variasi_id'     => $item->variasi_id,
+                'bahan_isi_id'   => $item->bahan_isi_id,
+                'bahan_cover_id' => $item->bahan_cover_id,
+                'warna_id'       => $item->warna_id,
+                'file_path'      => $item->file_path,
+                'qty'            => $item->qty,
+                'harga_satuan'   => $item->harga_satuan,
+                'harga_total'    => $item->harga_total,
+            ]);
+        }
 
-    OrderItem::create([
-        'order_id'       => $order->id,
+        if ($validated['payment_method'] === 'qris' && $request->hasFile('bukti')) {
+            $file = $request->file('bukti');
+            $ext  = $file->getClientOriginalExtension();
+            $fileName = 'payment-' . now()->timestamp . '-' . Str::random(12) . '.' . $ext;
 
-        // PRODUK / JASA
-        'produk_id'      => $item->id_produk,
-        'jasa_id'        => $item->jasa_id,
+            Storage::disk('s3')->put($fileName, file_get_contents($file->getRealPath()), [
+                'visibility' => 'public',
+                'ContentType' => $file->getMimeType(),
+            ]);
 
-        // PRODUK
-        'varian_id'      => $item->varian_id,
+            $order->bukti = $fileName;
+            $order->save();
+        }
 
-        // JASA
-        'variasi_id'     => $item->variasi_id,
-        'bahan_isi_id'   => $item->bahan_isi_id,
-        'bahan_cover_id' => $item->bahan_cover_id,
-        'warna_id'       => $item->warna_id,
+        foreach ($keranjang as $item) {
+            $item->delete();
+        }
 
-        // UMUM
-        'qty'            => $item->qty,
-        'harga'          => $item->harga_satuan,
-    ]);
-}
-
-
-        // Kosongkan keranjang
-        Keranjang::where('user_id', auth()->id())->delete();
-
-        return redirect()->route('dashboard.katalog')
+        return redirect()->route('invoice.show', $order->id)
             ->with('checkout_success', 'Pesanan berhasil dibuat!');
     }
 
+    protected function deleteStoredFile(?string $storedPath): void
+    {
+        if ($storedPath && Storage::disk('s3')->exists($storedPath)) {
+            Storage::disk('s3')->delete($storedPath);
+        }
+    }
 }

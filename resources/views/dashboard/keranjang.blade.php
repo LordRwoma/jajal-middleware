@@ -80,6 +80,10 @@
                 <p>Bahan Cover: <b>{{ $item->bahan_cover->nama_bahan }}</b></p>
             @endif
 
+            @if ($item->page_count)
+                <p>Halaman Dokumen: <b>{{ $item->page_count }}</b></p>
+            @endif
+
             {{-- JASA WARNA --}}
             @if ($item->warna)
                 <p>Warna: <b>{{ $item->warna->nama_warna }}</b></p>

@@ -1,0 +1,64 @@
+/* TABS */
+.tabs {
+    display: flex;
+    gap: 10px;
+    background: #fff;
+    border-radius: 12px;
+    padding: 5px;
+    margin-bottom: 25px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+}
+
+.tab {
+    flex: 1;
+    padding: 10px;
+    border-radius: 10px;
+    border: none;
+    background: transparent;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.tab.active {
+    background: #1e4b8e;
+    color: #fff;
+}
+
+/* ORDER CARD */
+.order-card {
+    background: #fff;
+    border-radius: 15px;
+    padding: 15px 25px;
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 15px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+}
+
+.order-info p {
+    margin: 3px 0;
+}
+
+.order-buttons button {
+    margin-bottom: 7px;
+}
+
+/* MODAL DETAIL */
+.item-box {
+    background: #fff;
+    border: 1px solid #eee;
+    padding: 18px;
+    border-radius: 14px;
+}
+
+.item-row {
+    display: flex;
+    justify-content: space-between;
+    border-bottom: 1px solid #eee;
+    padding-bottom: 12px;
+    margin-bottom: 12px;
+}
+
+.item-row:last-child {
+    border-bottom: none;
+}

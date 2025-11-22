@@ -24,8 +24,16 @@ class Keranjang extends Model
 
         'warna_id',
         'file_path',
+        'page_count',
         'harga_satuan',
         'harga_total'
+    ];
+
+    protected $casts = [
+        'qty' => 'integer',
+        'page_count' => 'integer',
+        'harga_satuan' => 'integer',
+        'harga_total' => 'integer',
     ];
 
     // ===============================
@@ -73,5 +81,31 @@ class Keranjang extends Model
     public function warna()
     {
         return $this->belongsTo(JasaWarna::class, 'warna_id');
+    }
+
+    public function getFileUrlAttribute(): ?string
+    {
+        if (!$this->file_path) {
+            return null;
+        }
+
+        if (Str::startsWith($this->file_path, ['http://', 'https://'])) {
+            return $this->file_path;
+        }
+
+        $publicBase = config('filesystems.disks.s3.url');
+        if ($publicBase) {
+            return rtrim($publicBase, '/') . '/' . ltrim($this->file_path, '/');
+        }
+
+        try {
+            $ttl = config('filesystems.r2_signed_url_ttl', 30);
+            return Storage::disk('s3')->temporaryUrl(
+                $this->file_path,
+                now()->addMinutes($ttl)
+            );
+        } catch (\Throwable $th) {
+            return null;
+        }
     }
 }

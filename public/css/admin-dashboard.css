@@ -1,0 +1,22 @@
+/* DASHBOARD SUMMARY CARDS */
+.card-summary {
+    background: #fff;
+    padding: 15px;
+    border-radius: 12px;
+    text-align: center;
+    border: 1px solid #e3e6f0;
+    transition: 0.3s;
+}
+.card-summary:hover {
+    box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+}
+
+/* INVENTORY BOX */
+.card p {
+    margin-bottom: 6px;
+}
+
+.badge {
+    padding: 6px 12px;
+    border-radius: 12px;
+}

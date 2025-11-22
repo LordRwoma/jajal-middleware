@@ -5,24 +5,21 @@
 @section('content')
     <div class="page-header">
         <h2 class="page-title">Katalog SiRoma</h2>
-        <p class="page-subtitle">Temukan berbagai produk & ` percetakan terbaik dengan harga bersahabat.</p>
+        <p class="page-subtitle">Temukan berbagai produk & percetakan terbaik dengan harga bersahabat.</p>
     </div>
 
     <div class="katalog-wrapper">
-
         {{-- =================== BAGIAN JASA =================== --}}
-        <section class="produk-section jasa-section">
+        <section class="jasa-section">
             <div class="section-header">
                 <h3 class="section-title">Katalog Jasa</h3>
+                <a href="{{ route('dashboard.katalog') }}" class="lihat-semua">Lihat Semua</a>
             </div>
 
             <div class="jasa-grid center-grid">
                 @forelse ($jasa as $item)
                     <div class="jasa-card">
-
-                        {{-- GAMBAR JASA DINAMIS --}}
-                        <div class="jasa-img"
-                             style="background-image: url('{{ asset('images/' . $item->gambar) }}')">
+                        <div class="jasa-img" style="background-image: url('{{ asset('images/' . $item->gambar) }}');">
                         </div>
 
                         <div class="jasa-info">
@@ -37,7 +34,6 @@
                             <p class="jasa-desc">{{ $item->deskripsi }}</p>
                         </div>
 
-                        {{-- Tombol beli ke detail/checkout jasa --}}
                         <a href="{{ route('dashboard.katalog.jasa.detail', $item->id) }}" class="btn-cart">
                             Beli
                         </a>
@@ -57,14 +53,9 @@
 
             <div class="produk-grid center-grid">
                 @forelse($produk as $item)
-                    @if ($item->tersedia)
-
-                    @endif
-
                     <div class="produk-card">
 
-                        <div class="produk-img"
-                             style="background-image: url('{{ asset('storage/' . $item->gambar) }}');">
+                        <div class="produk-img" style="background-image: url('{{ asset('storage/' . $item->gambar) }}');">
                         </div>
 
                         <div class="produk-info">
@@ -250,8 +241,7 @@
                 })
                 .catch(err => {
                     select.innerHTML = `<option value="">Gagal memuat</option>`;
-                });
+                    });
         }
     </script>
-
 @endsection
