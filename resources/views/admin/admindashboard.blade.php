@@ -94,17 +94,23 @@
         </div>
 
         @if($orderTerbaru)
+            @php
+                $jumlahItemTerbaru = ($orderTerbaru->items?->count() ?? 0)
+                                   + ($orderTerbaru->details?->count() ?? 0);
+            @endphp
+
             <div class="p-3 rounded bg-light border">
                 <div class="d-flex justify-content-between">
                     <div>
                         <strong>{{ $orderTerbaru->order_code }}</strong>
                         <p class="text-muted mb-0">
-                            {{ $orderTerbaru->nama }} · {{ $orderTerbaru->items->count() }} item
+                            {{ $orderTerbaru->nama }} · {{ $jumlahItemTerbaru }} item
                         </p>
                     </div>
                     <div class="text-end">
                         <span class="text-primary fw-bold">
-                            Rp {{ number_format($orderTerbaru->items->sum(fn($i) => $i->qty * $i->harga)) }}
+                            {{-- pakai grand_total biar konsisten --}}
+                            Rp {{ number_format($orderTerbaru->grand_total, 0, ',', '.') }}
                         </span><br>
                         <span class="badge bg-warning text-dark">
                             {{ ucfirst($orderTerbaru->status) }}

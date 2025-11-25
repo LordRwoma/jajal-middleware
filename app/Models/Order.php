@@ -47,6 +47,39 @@ class Order extends Model
         }
     }
 
+    // 🔥 Satu sumber kebenaran total
+    public function getGrandTotalAttribute(): int
+    {
+        // 1️⃣ Kalau kolom 'total' di tabel orders sudah diisi, pakai itu
+        if (!is_null($this->total)) {
+            return (int) $this->total;
+        }
+
+        // 2️⃣ Kalau belum, hitung dari items + details
+        $produkItems = $this->items ?? collect();
+        $jasaItems   = $this->details ?? collect();
+        $items       = $produkItems->concat($jasaItems);
+
+        return $items->sum(function ($it) {
+            // Prioritas: kolom total, lalu harga_satuan / harga, lalu harga varian/variasi
+            $qty = (int) ($it->qty ?? 1);
+
+            $hargaTotal = $it->harga_total ?? null;
+            if (!is_null($hargaTotal)) {
+                return (int) $hargaTotal;
+            }
+
+            $hargaSatuan =
+                $it->harga_satuan
+                ?? $it->harga
+                ?? optional($it->varian)->harga
+                ?? optional($it->variasi)->harga
+                ?? 0;
+
+            return $qty * (int) $hargaSatuan;
+        });
+    }
+
     protected $fillable = [
         'nama',
         'phone',

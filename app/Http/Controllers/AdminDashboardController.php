@@ -16,7 +16,7 @@ class AdminDashboardController extends Controller
         //   HITUNG STATUS PESANAN
         // ==========================
         $baru    = Order::where('status', 'baru')->count();
-        $proses  = Order::where('status', 'proses')->count();
+        $proses  = Order::whereIn('status', ['proses', 'siap'])->count();
         $siap    = Order::where('status', 'siap')->count();
         $selesai = Order::where('status', 'selesai')->count();
 
@@ -24,40 +24,38 @@ class AdminDashboardController extends Controller
 
         // ==========================
         //   PENDAPATAN TOTAL
+        //   (pakai accessor grand_total)
         // ==========================
-        $pendapatan = Order::where('status', 'selesai')
-            ->with('items')
-            ->get()
-            ->sum(fn($o) => $o->items->sum(fn($i) => $i->qty * $i->harga));
+        $ordersSelesai = Order::where('status', 'selesai')
+            ->with(['items', 'details'])
+            ->get();
+
+        $pendapatan = $ordersSelesai->sum(fn ($o) => $o->grand_total);
 
         // ==========================
         //   PENDAPATAN HARI INI
         // ==========================
-        $harian = Order::where('status', 'selesai')
+        $ordersSelesaiHariIni = Order::where('status', 'selesai')
             ->whereDate('created_at', Carbon::today())
-            ->with('items')
-            ->get()
-            ->sum(fn($o) => $o->items->sum(fn($i) => $i->qty * $i->harga));
+            ->with(['items', 'details'])
+            ->get();
 
-        $selesaiHariIni = Order::where('status', 'selesai')
-            ->whereDate('created_at', Carbon::today())
-            ->count();
+        $harian         = $ordersSelesaiHariIni->sum(fn ($o) => $o->grand_total);
+        $selesaiHariIni = $ordersSelesaiHariIni->count();
 
         // ==========================
         //   PRODUK & JASA
         // ==========================
-        // kalau bos punya kolom 'tersedia' di produk:
         $produkTersedia = Produk::where('tersedia', 1)->count();
         $totalProduk    = Produk::count();
 
-        // kalau bos punya kolom 'tersedia' di jasa:
         $jasaAktif = Jasa::where('tersedia', 1)->count();
         $totalJasa = Jasa::count();
 
         // ==========================
         //   PESANAN TERBARU
         // ==========================
-        $orderTerbaru = Order::with('items')
+        $orderTerbaru = Order::with(['items', 'details'])
             ->latest()
             ->first();
 

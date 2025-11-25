@@ -49,6 +49,15 @@
         </form>
     </div>
 
+    @php
+        // 🔥 Hitung ulang pakai grand_total dari setiap order
+        $totalPendapatan = $orders->sum(fn($o) => $o->grand_total);
+        $totalCash       = $orders->where('payment_method', 'cash')
+                                  ->sum(fn($o) => $o->grand_total);
+        $totalQris       = $orders->where('payment_method', 'qris')
+                                  ->sum(fn($o) => $o->grand_total);
+    @endphp
+
     {{-- STAT BOX --}}
     <div class="d-flex justify-content-between">
         <div class="stat-box">
@@ -85,7 +94,9 @@
                         <small>{{ $o->created_at->format('d/m/Y H:i') }}</small>
                     </div>
                     <div class="text-end">
-                        <b class="text-success">Rp {{ number_format($o->items->sum(fn($i) => $i->qty * $i->harga)) }}</b><br>
+                        <b class="text-success">
+                            Rp {{ number_format($o->grand_total) }}
+                        </b><br>
                         <span class="badge bg-primary">{{ strtoupper($o->payment_method) }}</span>
                     </div>
                 </div>

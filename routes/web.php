@@ -15,13 +15,14 @@ use App\Http\Controllers\SiBotController;
 use App\Http\Controllers\KeuanganController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\JasaController;
+use App\Http\Controllers\LacakPesananController;
 
 /*
 |--------------------------------------------------------------------------
 | HALAMAN UTAMA
 |--------------------------------------------------------------------------
 */
-Route::get('/', fn () => view('home'))->name('home');
+Route::get('/', fn() => view('home'))->name('home');
 Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
 /*
@@ -43,12 +44,11 @@ Route::prefix('dashboard/katalog')->group(function () {
     Route::get('/jasa/{id}', [DetailJasaController::class, 'show'])->name('dashboard.katalog.jasa.detail');
 
     Route::get('/beli/{id?}', [KatalogController::class, 'beli'])
-        ->middleware('auth')
         ->name('dashboard.katalog.beli');
 
     Route::post('/beli-jasa/{id}', [KeranjangController::class, 'beliJasa'])
-        ->middleware('auth')
         ->name('dashboard.katalog.beli.jasa');
+
 });
 
 /*
@@ -56,16 +56,15 @@ Route::prefix('dashboard/katalog')->group(function () {
 | KERANJANG
 |--------------------------------------------------------------------------
 */
-Route::prefix('dashboard/keranjang')->middleware('auth')->group(function () {
+Route::prefix('dashboard/keranjang')->group(function () {
     Route::get('/', [KeranjangController::class, 'index'])->name('dashboard.keranjang');
     Route::post('/tambah', [KeranjangController::class, 'tambah'])->name('dashboard.keranjang.tambah');
     Route::post('/update/{id}', [KeranjangController::class, 'updateQty'])->name('dashboard.keranjang.update');
     Route::delete('/hapus/{id}', [KeranjangController::class, 'hapus'])->name('dashboard.keranjang.hapus');
 });
 
-Route::middleware('auth')->group(function () {
-    Route::post('/keranjang/tambah-produk', [KeranjangController::class, 'addProduk'])->name('keranjang.addProduk');
-});
+Route::post('/keranjang/tambah-produk', [KeranjangController::class, 'addProduk'])->name('keranjang.addProduk');
+
 
 /*
 |--------------------------------------------------------------------------
@@ -73,11 +72,9 @@ Route::middleware('auth')->group(function () {
 |--------------------------------------------------------------------------
 */
 Route::get('/dashboard/checkout', [CheckoutController::class, 'show'])
-    ->middleware('auth')
     ->name('dashboard.checkout');
 
 Route::post('/orders', [CheckoutController::class, 'store'])
-    ->middleware('auth')
     ->name('orders.store');
 
 /*
@@ -149,3 +146,5 @@ Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 Route::get('/product/varian/{id}', function ($id) {
     return \App\Models\VarianProduk::where('produk_id', $id)->get();
 });
+Route::get('/lacak-pesanan', [LacakPesananController::class, 'index'])->name('lacak.index');
+Route::post('/lacak-pesanan/cari', [LacakPesananController::class, 'cari'])->name('lacak.cari');
